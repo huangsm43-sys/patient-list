@@ -5,381 +5,88 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>查房 Patient List 與案例保存系統</title>
   <style>
-    :root {
-      --primary: #1d4ed8;
-      --primary-light: #eff6ff;
-      --secondary: #0f766e;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #64748b;
-      --danger: #dc2626;
-    }
+    :root { --primary:#1d4ed8; --primary-light:#eff6ff; --secondary:#0f766e; --bg:#f8fafc; --card:#fff; --border:#cbd5e1; --text:#0f172a; --muted:#64748b; --danger:#dc2626; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .sync-badge {
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #1e293b;
-      color: #94a3b8;
-    }
-    .sync-badge.ok { background: #064e3b; color: #6ee7b7; }
-    .sync-badge.syncing { background: #78350f; color: #fde68a; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      touch-action: manipulation;
-    }
-    button:hover { background: #f1f5f9; }
-    button.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    button.btn-primary:hover { background: #1e40af; }
-    button.btn-teal { background: var(--secondary); color: #fff; border-color: var(--secondary); }
-    button.btn-teal:hover { background: #115e59; }
-    button.btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-    button.btn-sm { padding: 4px 8px; font-size: 0.8rem; }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      padding: 12px 20px 0;
-      border-bottom: 1px solid var(--border);
-      background: #fff;
-    }
-    .tab {
-      padding: 8px 16px;
-      border: none;
-      background: transparent;
-      border-bottom: 3px solid transparent;
-      border-radius: 0;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
-
-    .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
-    .patient-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-      gap: 14px;
-    }
-    .p-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .p-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 1px solid #f1f5f9;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      gap: 8px;
-    }
-    .p-title { font-size: 1.05rem; font-weight: 700; }
-    .bed-badge {
-      display: inline-block;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fde68a;
-      font-weight: 700;
-      font-size: 0.82rem;
-      padding: 1px 7px;
-      border-radius: 6px;
-      margin-right: 4px;
-    }
-    .p-mrn {
-      font-family: monospace;
-      background: #f1f5f9;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.82rem;
-    }
-    .hd-badge {
-      background: var(--primary-light);
-      color: var(--primary);
-      font-weight: 700;
-      font-size: 0.78rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .bed-trail {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-    .dx-box { font-size: 0.9rem; margin-bottom: 8px; }
-    .dx-primary { font-weight: 600; }
-    .dx-other { color: var(--muted); font-size: 0.84rem; }
-    .card-preview {
-      background: #f8fafc;
-      border-radius: 6px;
-      padding: 8px;
-      font-size: 0.82rem;
-      margin-bottom: 10px;
-      white-space: pre-wrap;
-    }
-    .pending-tag {
-      display: inline-block;
-      background: #fef3c7;
-      color: #92400e;
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 4px;
-      margin: 2px 2px 0 0;
-    }
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: auto;
-      padding-top: 8px;
-      border-top: 1px solid #f1f5f9;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 200;
-      padding: 12px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      width: 100%;
-      max-width: 940px;
-      max-height: 92vh;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .modal-header {
-      padding: 14px 18px;
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .modal-header h2 { margin: 0; font-size: 1.1rem; }
-    .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
-    .modal-footer {
-      padding: 12px 18px;
-      background: #f8fafc;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: 1.1fr 1fr 0.8fr 1.1fr; gap: 10px; }
-    @media (max-width: 720px) {
-      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-    }
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
-    input[type="text"], input[type="date"], select, textarea {
-      width: 100%;
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.9rem;
-      font-family: inherit;
-    }
-    .section-box {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 14px;
-      background: #fff;
-    }
-    .section-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: var(--primary);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .bed-history-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
-      font-size: 0.82rem;
-    }
-    .bed-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 2px 6px;
-      margin: 2px 4px 2px 0;
-    }
-    .prev-round-box {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 0.86rem;
-    }
-    .pill-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
-    .pill-btn {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      border: 1px solid var(--border);
-      background: #fff;
-    }
-    .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .order-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 8px;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 0.88rem;
-    }
-    .order-item.unexecuted { background: #fef2f2; color: #991b1b; }
-
-    /* Editable Date Record Card */
-    .date-record-card {
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      background: #f8fafc;
-    }
-    .date-record-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .mini-blood-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .mini-field label {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
-    .mini-field input {
-      padding: 4px 6px;
-      font-size: 0.84rem;
-      background: #fff;
-    }
-    .formatted-preview {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 12px;
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 0.84rem;
-      white-space: pre-wrap;
-    }
-
-    #print-area { display: none; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { background:#0f172a; color:#fff; padding:12px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; position:sticky; top:0; z-index:100; }
+    header h1 { margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .sync-badge { font-size:0.75rem; padding:3px 8px; border-radius:999px; background:#1e293b; color:#94a3b8; }
+    .sync-badge.ok { background:#064e3b; color:#6ee7b7; }
+    .sync-badge.syncing { background:#78350f; color:#fde68a; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; }
+    button { cursor:pointer; border:1px solid var(--border); background:#fff; color:var(--text); padding:6px 12px; border-radius:6px; font-size:0.88rem; font-weight:500; touch-action:manipulation; }
+    button:hover { background:#f1f5f9; }
+    button.btn-primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+    button.btn-teal { background:var(--secondary); color:#fff; border-color:var(--secondary); }
+    button.btn-danger { background:var(--danger); color:#fff; border-color:var(--danger); }
+    button.btn-sm { padding:4px 8px; font-size:0.8rem; }
+    .tabs { display:flex; gap:8px; padding:12px 20px 0; border-bottom:1px solid var(--border); background:#fff; }
+    .tab { padding:8px 16px; border:none; background:transparent; border-bottom:3px solid transparent; border-radius:0; font-weight:600; color:var(--muted); }
+    .tab.active { color:var(--primary); border-bottom-color:var(--primary); }
+    .container { max-width:1200px; margin:0 auto; padding:16px; }
+    .patient-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(350px,1fr)); gap:14px; }
+    .p-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; }
+    .p-card-header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid #f1f5f9; padding-bottom:8px; margin-bottom:8px; gap:8px; }
+    .p-title { font-size:1.05rem; font-weight:700; }
+    .bed-badge { display:inline-block; background:#fef3c7; color:#92400e; border:1px solid #fde68a; font-weight:700; font-size:0.82rem; padding:1px 7px; border-radius:6px; margin-right:4px; }
+    .p-mrn { font-family:monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px; font-size:0.82rem; }
+    .hd-badge { background:var(--primary-light); color:var(--primary); font-weight:700; font-size:0.78rem; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+    .bed-trail { font-size:0.76rem; color:var(--muted); margin-top:3px; }
+    .dx-box { font-size:0.9rem; margin-bottom:8px; }
+    .dx-primary { font-weight:600; }
+    .dx-other { color:var(--muted); font-size:0.84rem; }
+    .card-preview { background:#f8fafc; border-radius:6px; padding:8px; font-size:0.82rem; margin-bottom:10px; white-space:pre-wrap; }
+    .pending-tag { display:inline-block; background:#fef3c7; color:#92400e; font-size:0.76rem; font-weight:600; padding:2px 6px; border-radius:4px; margin:2px 2px 0 0; }
+    .card-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:8px; border-top:1px solid #f1f5f9; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.55); display:none; align-items:center; justify-content:center; z-index:200; padding:12px; }
+    .modal-backdrop.open { display:flex; }
+    .modal { background:#fff; width:100%; max-width:940px; max-height:92vh; border-radius:12px; display:flex; flex-direction:column; overflow:hidden; }
+    .modal-header { padding:14px 18px; background:#f8fafc; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+    .modal-header h2 { margin:0; font-size:1.1rem; }
+    .modal-body { padding:18px; overflow-y:auto; flex:1; }
+    .modal-footer { padding:12px 18px; background:#f8fafc; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .grid-4 { display:grid; grid-template-columns:1.1fr 1fr 0.8fr 1.1fr; gap:10px; }
+    @media (max-width:720px) { .grid-2,.grid-4 { grid-template-columns:1fr; } }
+    .form-group { margin-bottom:12px; }
+    label { display:block; font-size:0.84rem; font-weight:600; margin-bottom:4px; color:#334155; }
+    input[type="text"],input[type="date"],textarea { width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:6px; font-size:0.9rem; font-family:inherit; }
+    .section-box { border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px; background:#fff; }
+    .section-title { font-weight:700; font-size:0.95rem; color:var(--primary); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+    .bed-history-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:8px 10px; margin-bottom:10px; font-size:0.82rem; }
+    .bed-chip { display:inline-flex; align-items:center; gap:4px; background:#fff; border:1px solid #cbd5e1; border-radius:4px; padding:2px 6px; margin:2px 4px 2px 0; }
+    .prev-round-box { background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px 12px; margin-bottom:12px; font-size:0.86rem; }
+    .pill-group { display:inline-flex; gap:6px; flex-wrap:wrap; }
+    .pill-btn { padding:4px 10px; border-radius:999px; font-size:0.82rem; border:1px solid var(--border); background:#fff; }
+    .pill-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .order-item { display:flex; align-items:center; gap:8px; padding:5px 8px; border-bottom:1px solid #f1f5f9; font-size:0.88rem; }
+    .order-item.unexecuted { background:#fef2f2; color:#991b1b; }
+    .date-record-card { border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; margin-bottom:10px; background:#f8fafc; }
+    .date-record-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #e2e8f0; }
+    .mini-blood-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(95px,1fr)); gap:6px; margin-bottom:8px; }
+    .mini-field label { font-size:0.72rem; color:var(--muted); margin-bottom:2px; }
+    .mini-field input { padding:4px 6px; font-size:0.84rem; background:#fff; }
+    .formatted-preview { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; font-family:monospace; font-size:0.84rem; white-space:pre-wrap; }
+    #print-area { display:none; }
     @media print {
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area {
-        display: block;
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        color: #000;
-        background: #fff;
-      }
-      .print-header {
-        display: flex;
-        justify-content: space-between;
-        border-bottom: 2px solid #000;
-        padding-bottom: 6px;
-        margin-bottom: 10px;
-        font-weight: bold;
-      }
-      table.print-table { width: 100%; border-collapse: collapse; font-size: 11pt; }
-      table.print-table th, table.print-table td {
-        border: 1px solid #000;
-        padding: 6px 8px;
-        vertical-align: top;
-        text-align: left;
-      }
-      table.print-table th { background: #eee !important; -webkit-print-color-adjust: exact; }
+      body * { visibility:hidden; }
+      #print-area,#print-area * { visibility:visible; }
+      #print-area { display:block; position:absolute; left:0; top:0; width:100%; color:#000; background:#fff; }
+      .print-header { display:flex; justify-content:space-between; border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:10px; font-weight:bold; }
+      table.print-table { width:100%; border-collapse:collapse; font-size:11pt; }
+      table.print-table th,table.print-table td { border:1px solid #000; padding:6px 8px; vertical-align:top; text-align:left; }
+      table.print-table th { background:#eee !important; -webkit-print-color-adjust:exact; }
     }
   </style>
 </head>
 <body>
 
-<div id="jsErrorBanner" style="display:none; background:#dc2626; color:#fff; padding:10px 16px; font-weight:bold;"></div>
+<div id="jsErrorBanner" style="display:none;background:#dc2626;color:#fff;padding:10px 16px;font-weight:bold;"></div>
 
 <header>
   <h1>
     🩺 查房 Patient List
-    <span id="jsReadyBadge" class="sync-badge" style="background:#7f1d1d; color:#fecaca;">JS 載入中...</span>
+    <span id="jsReadyBadge" class="sync-badge" style="background:#7f1d1d;color:#fecaca;">JS 載入中...</span>
     <span id="syncStatus" class="sync-badge">未設定雲端</span>
   </h1>
   <div class="toolbar">
@@ -397,9 +104,9 @@
 </div>
 
 <div class="container">
-  <div id="dischargedFilterBar" style="display:none; margin-bottom:12px; gap:10px; align-items:center; flex-wrap:wrap;">
+  <div id="dischargedFilterBar" style="display:none;margin-bottom:12px;gap:10px;align-items:center;flex-wrap:wrap;">
     <input type="text" id="searchDischarged" placeholder="搜尋出院病患床位、代號、病歷號或診斷..." style="max-width:320px;" />
-    <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+    <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
       <input type="checkbox" id="filterSpecialOnly" /> ⭐ 僅顯示永久保存特殊案例
     </label>
   </div>
@@ -422,14 +129,14 @@
         <div class="grid-4">
           <div class="form-group">
             <label>目前床位 (Bed)</label>
-            <div style="display:flex; gap:4px;">
+            <div style="display:flex;gap:4px;">
               <input type="text" id="pBed" placeholder="如：10A-02" />
-              <button type="button" class="btn-sm" data-cmd="toggleTransferBox" title="登記轉床日期與新床號" style="white-space:nowrap;">🔄 轉床</button>
+              <button type="button" class="btn-sm" data-cmd="toggleTransferBox" style="white-space:nowrap;">🔄 轉床</button>
             </div>
           </div>
           <div class="form-group">
             <label>病患姓名（自動轉 OXX）</label>
-            <input type="text" id="pName" placeholder="如：王小明 → O小明" />
+            <input type="text" id="pName" placeholder="王小明 → O小明" />
           </div>
           <div class="form-group">
             <label>年紀</label>
@@ -437,24 +144,19 @@
           </div>
           <div class="form-group">
             <label>病歷號（英文自動轉代號）</label>
-            <input type="text" id="pMrn" placeholder="如：123456A → 123456*01" />
+            <input type="text" id="pMrn" placeholder="123456A → 123456*01" />
           </div>
         </div>
-
-        <!-- 轉床登記小面板 -->
-        <div id="transferBedBox" style="display:none; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:8px 10px; margin-bottom:10px;">
-          <div style="font-size:0.82rem; font-weight:700; color:#92400e; margin-bottom:6px;">🔄 登記轉床紀錄</div>
-          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <div id="transferBedBox" style="display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:8px 10px;margin-bottom:10px;">
+          <div style="font-size:0.82rem;font-weight:700;color:#92400e;margin-bottom:6px;">🔄 登記轉床紀錄</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <input type="date" id="transferDateInput" style="width:auto;" />
             <input type="text" id="transferNewBedInput" placeholder="輸入新床號 (如 10B-05)" style="width:180px;" />
             <button type="button" class="btn-primary btn-sm" data-cmd="confirmTransferBed">確認轉床</button>
             <button type="button" class="btn-sm" data-cmd="toggleTransferBox">取消</button>
           </div>
         </div>
-
-        <!-- 床位更動歷程顯示 -->
         <div id="bedHistoryBox" class="bed-history-box" style="display:none;"></div>
-
         <div class="grid-2">
           <div class="form-group">
             <label>主診斷 (Primary Dx)</label>
@@ -467,37 +169,33 @@
         </div>
         <div class="form-group" style="margin-bottom:0;">
           <label>其他診斷（每行一項，產生 VS Note 時自動編號為 2., 3....）</label>
-          <textarea id="pOtherDx" rows="2" placeholder="Bacteremia due to Streptococcus pneumoniae
-Dehydration"></textarea>
+          <textarea id="pOtherDx" rows="2" placeholder="Bacteremia due to Streptococcus pneumoniae&#10;Dehydration"></textarea>
         </div>
       </div>
 
       <div class="section-box">
         <div class="section-title">
           <span>2. 查房 Order 與跨日註記</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size:0.82rem; color:var(--muted);">查房日期：</span>
-            <input type="date" id="roundDate" style="width:auto; padding:4px 8px;" />
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:0.82rem;color:var(--muted);">查房日期：</span>
+            <input type="date" id="roundDate" style="width:auto;padding:4px 8px;" />
           </div>
         </div>
-
         <div id="prevRoundBox" class="prev-round-box" style="display:none;"></div>
-
         <div class="grid-2">
           <div>
             <label>查房前註記（預計詢問問題 / 預計開立 Order）</label>
-            <div style="display:flex; gap:6px; margin-bottom:6px;">
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
               <input type="text" id="newOrderInput" placeholder="輸入預計 Order 或詢問事項，按 Enter 新增" />
               <button type="button" class="btn-primary btn-sm" data-cmd="addOrder">新增</button>
             </div>
-            <div style="font-size:0.78rem; color:var(--muted); margin-bottom:4px;">✔ 勾選代表已開立/已執行；未勾選將自動標記為「未交代下去」</div>
-            <div id="plannedOrdersList" style="border:1px solid #e2e8f0; border-radius:6px; min-height:70px; max-height:160px; overflow-y:auto;"></div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:4px;">✔ 勾選代表已開立；未勾選將自動標記為「未交代下去」</div>
+            <div id="plannedOrdersList" style="border:1px solid #e2e8f0;border-radius:6px;min-height:70px;max-height:160px;overflow-y:auto;"></div>
           </div>
-
           <div>
             <label>查房後評估（精神與食慾）</label>
             <div style="margin-bottom:8px;">
-              <span style="font-size:0.82rem; margin-right:6px;">精神：</span>
+              <span style="font-size:0.82rem;margin-right:6px;">精神：</span>
               <span class="pill-group" id="spiritGroup">
                 <button type="button" class="pill-btn" data-pill="spirit" data-val="佳">佳</button>
                 <button type="button" class="pill-btn" data-pill="spirit" data-val="尚可">尚可</button>
@@ -505,58 +203,52 @@ Dehydration"></textarea>
               </span>
             </div>
             <div style="margin-bottom:8px;">
-              <span style="font-size:0.82rem; margin-right:6px;">食慾：</span>
+              <span style="font-size:0.82rem;margin-right:6px;">食慾：</span>
               <span class="pill-group" id="appetiteGroup">
                 <button type="button" class="pill-btn" data-pill="appetite" data-val="佳">佳</button>
                 <button type="button" class="pill-btn" data-pill="appetite" data-val="不理想">不理想</button>
                 <button type="button" class="pill-btn" data-pill="appetite" data-val="差">差</button>
               </span>
             </div>
-            <label>查房後重要注意事項（未交代原因、家屬溝通、明日追蹤重點）</label>
+            <label>查房後重要注意事項</label>
             <textarea id="postRoundNote" rows="3" placeholder="紀錄查房後重要交辦與觀察重點..."></textarea>
           </div>
         </div>
-
-        <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);">
+        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">
           <label>⏳ 仍 Pending 檢驗 / 未做檢查（自動保留至每日查房，點選「完成」才解除）</label>
-          <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
             <input type="text" id="newPendingInput" placeholder="如：B/C x2 (12/10)、Renal Sono 未做" />
             <button type="button" class="btn-sm" data-cmd="addPending">加入 Pending</button>
           </div>
-          <div id="pendingItemsList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          <div id="pendingItemsList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
         </div>
       </div>
 
-      <!-- 3. 檢驗與影像檢查（可自由匯入與隨時手動編輯） -->
       <div class="section-box">
         <div class="section-title">
           <span>3. 檢驗與影像/核醫檢查（支援帶入所有指標，匯入後可直接修改任何內容）</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn-sm" data-cmd="addBlankDateRecord">＋ 新增空白日期報告</button>
             <button type="button" class="btn-sm btn-teal" data-cmd="openSmartPasteAttach">📋 貼上辨識報告匯入此病患</button>
           </div>
         </div>
-
-        <!-- 依日期呈現的可編輯卡片區 -->
         <div id="editableRecordsContainer"></div>
-
         <label style="margin-top:8px;">病歷格式即時預覽（帶入 VS Note 的最終排版）</label>
         <div id="labExamFormattedBox" class="formatted-preview">尚無檢驗檢查資料</div>
       </div>
 
       <div class="section-box" style="background:#f8fafc;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-          <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-size:0.95rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:0.95rem;">
             <input type="checkbox" id="pSpecialCase" /> ⭐ 標記為「特殊案例」（出院後永久保存，不受 3 個月自動刪除限制）
           </label>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex;gap:8px;">
             <button type="button" class="btn-teal" data-cmd="openVsNote">📝 產生英文 VS Note</button>
             <button type="button" class="btn-danger" id="btnDischargeAction" data-cmd="openDischarge">🏥 辦理出院</button>
           </div>
         </div>
       </div>
     </div>
-
     <div class="modal-footer">
       <button type="button" data-close="patientModal">取消</button>
       <button type="button" class="btn-primary" data-cmd="savePatient">💾 儲存並同步雲端</button>
@@ -564,7 +256,7 @@ Dehydration"></textarea>
   </div>
 </div>
 
-<!-- 2. 截圖辨識 / 智慧貼上解析視窗 -->
+<!-- 2. 智慧貼上視窗 -->
 <div id="smartPasteModal" class="modal-backdrop">
   <div class="modal" style="max-width:740px;">
     <div class="modal-header">
@@ -572,22 +264,8 @@ Dehydration"></textarea>
       <button type="button" class="btn-sm" data-close="smartPasteModal">✕</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:0.86rem; color:#334155; margin-top:0;">
-        可直接貼上 HIS 文字或 Gemini「整理data / 整理culture」辨識結果。系統會自動將姓名轉為 <code>OXX</code>、病歷號英文轉為 <code>*01~*26</code>，將同日血液核心指標排成第一行，並完整保留生化、尿液、細菌培養、FilmArray 與影像報告（匯入後仍可隨時手動修改）。
-      </p>
-      <div class="form-group">
-        <label>貼上辨識文字：</label>
-        <textarea id="smartPasteText" rows="11" placeholder="床位：10A-02  姓名：王小明  病歷號：123456A  年齡：4y5m  入院日：2026/12/08
-主診斷：Acute pyelonephritis
-
-2026/12/10
-WBC 15.2, Seg 78%, Hb 12.1, PLT 320, CRP 8.5, Procalcitonin 1.2
-BUN 12, Cr 0.5, AST 32, ALT 28, Na 138, K 4.1
-U/A: WBC 50-100/HPF, Nitrite (+)
-CXR: No active lung lesion
-DMSA: Left upper pole cortical defect
-B/C: pending"></textarea>
-      </div>
+      <p style="font-size:0.86rem;color:#334155;margin-top:0;">可直接貼上 HIS 文字或 Gemini 辨識結果。系統會自動去識別化（姓名轉 <code>OXX</code>、病歷號英文轉 <code>*01~*26</code>），將同日血液核心指標排成第一行，並完整保留生化、尿液、細菌培養、FilmArray 與影像報告（匯入後仍可隨時手動修改）。</p>
+      <textarea id="smartPasteText" rows="10" placeholder="床位：10A-02  姓名：王小明  病歷號：123456A  年齡：4y5m  入院日：2026/12/08&#10;主診斷：Acute pyelonephritis&#10;&#10;2026/12/10&#10;WBC 15.2, Seg 78%, Hb 12.1, PLT 320, CRP 8.5, Procalcitonin 1.2&#10;BUN 12, Cr 0.5, AST 32, ALT 28&#10;CXR: No active lung lesion&#10;DMSA: Left upper pole cortical defect&#10;B/C: pending"></textarea>
     </div>
     <div class="modal-footer">
       <button type="button" data-close="smartPasteModal">取消</button>
@@ -596,7 +274,7 @@ B/C: pending"></textarea>
   </div>
 </div>
 
-<!-- 3. 自動產生英文 VS Note 視窗 -->
+<!-- 3. 英文 VS Note 視窗 -->
 <div id="vsNoteModal" class="modal-backdrop">
   <div class="modal" style="max-width:680px;">
     <div class="modal-header">
@@ -604,7 +282,7 @@ B/C: pending"></textarea>
       <button type="button" class="btn-sm" data-close="vsNoteModal">✕</button>
     </div>
     <div class="modal-body">
-      <textarea id="vsNoteOutput" rows="16" style="font-family:monospace; font-size:0.9rem;"></textarea>
+      <textarea id="vsNoteOutput" rows="16" style="font-family:monospace;font-size:0.9rem;"></textarea>
     </div>
     <div class="modal-footer">
       <button type="button" data-close="vsNoteModal">關閉</button>
@@ -613,7 +291,7 @@ B/C: pending"></textarea>
   </div>
 </div>
 
-<!-- 4. 出院日期設定視窗 -->
+<!-- 4. 出院視窗 -->
 <div id="dischargeModal" class="modal-backdrop">
   <div class="modal" style="max-width:420px;">
     <div class="modal-header">
@@ -625,11 +303,9 @@ B/C: pending"></textarea>
         <label>選擇出院日期：</label>
         <input type="date" id="dischargeDateInput" />
       </div>
-      <div class="form-group">
-        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-          <input type="checkbox" id="dischargeSpecialCheck" /> ⭐ 勾選為特殊案例（永久保存，不於 3 個月後刪除）
-        </label>
-      </div>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+        <input type="checkbox" id="dischargeSpecialCheck" /> ⭐ 勾選為特殊案例（永久保存，不於 3 個月後刪除）
+      </label>
     </div>
     <div class="modal-footer">
       <button type="button" data-close="dischargeModal">取消</button>
@@ -650,9 +326,6 @@ B/C: pending"></textarea>
         <label>Google Apps Script 網頁應用程式網址 (URL)：</label>
         <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/...../exec" />
       </div>
-      <p style="font-size:0.82rem; color:var(--muted);">
-        設定完成後，網址會自動記憶在瀏覽器中；您也可以將 <code>?gas=您的網址</code> 加在網頁網址後方存成書籤，換裝置打開免設定直接連線。
-      </p>
     </div>
     <div class="modal-footer">
       <button type="button" data-close="settingsModal">取消</button>
@@ -665,379 +338,192 @@ B/C: pending"></textarea>
 
 <script>
 window.onerror = function(msg, url, line) {
-  var banner = document.getElementById('jsErrorBanner');
-  if (banner) {
-    banner.style.display = 'block';
-    banner.textContent = '程式載入發生錯誤 (第 ' + line + ' 行): ' + msg;
-  }
+  var b = document.getElementById('jsErrorBanner');
+  if (b) { b.style.display = 'block'; b.textContent = '錯誤 (第 ' + line + ' 行): ' + msg; }
 };
-
 (function() {
-  var patients = [];
-  var currentTab = 'active';
-  var workingPatient = null;
-  var attachPasteToWorking = false;
-  var dischargeTargetId = null;
-
-  var CORE_BLOOD_KEYS = ['WBC', 'Seg', 'Hb', 'PLT', 'CRP', 'Procalcitonin', 'ESR'];
+  var patients = [], currentTab = 'active', workingPatient = null, attachPasteToWorking = false, dischargeTargetId = null;
+  var CORE_KEYS = ['WBC', 'Seg', 'Hb', 'PLT', 'CRP', 'Procalcitonin', 'ESR'];
 
   function getGasUrl() {
     try {
-      var params = new URLSearchParams(window.location.search);
-      var urlParam = params.get('gas');
-      if (urlParam) {
-        localStorage.setItem('ward_gas_url', urlParam.trim());
-        return urlParam.trim();
-      }
+      var u = new URLSearchParams(window.location.search).get('gas');
+      if (u) { localStorage.setItem('ward_gas_url', u.trim()); return u.trim(); }
       return localStorage.getItem('ward_gas_url') || '';
-    } catch (e) {
-      return '';
-    }
+    } catch (e) { return ''; }
   }
-
-  function setSyncBadge(state, text) {
+  function setSyncBadge(st, txt) {
     var el = document.getElementById('syncStatus');
-    if (!el) return;
-    el.className = 'sync-badge ' + state;
-    el.textContent = text;
+    if (el) { el.className = 'sync-badge ' + st; el.textContent = txt; }
   }
-
-  function maskName(raw) {
-    if (!raw) return '';
-    var s = raw.trim();
-    if (s.length <= 1) return 'O';
-    return 'O' + s.slice(1);
-  }
-
-  function maskMRN(raw) {
-    if (!raw) return '';
-    return raw.trim().replace(/[A-Za-z]/g, function(ch) {
-      var code = ch.toUpperCase().charCodeAt(0) - 64;
-      return '*' + String(code).padStart(2, '0');
+  function maskName(s) { s = (s || '').trim(); return !s ? '' : (s.length <= 1 ? 'O' : 'O' + s.slice(1)); }
+  function maskMRN(s) {
+    return (s || '').trim().replace(/[A-Za-z]/g, function(c) {
+      return '*' + String(c.toUpperCase().charCodeAt(0) - 64).padStart(2, '0');
     });
   }
-
   function applyDeIdInputs() {
-    var nameEl = document.getElementById('pName');
-    var mrnEl = document.getElementById('pMrn');
-    nameEl.value = maskName(nameEl.value);
-    mrnEl.value = maskMRN(mrnEl.value);
+    document.getElementById('pName').value = maskName(document.getElementById('pName').value);
+    document.getElementById('pMrn').value = maskMRN(document.getElementById('pMrn').value);
   }
-
   function todayStr() {
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-
-  function formatDisplayDate(isoDate) {
-    return isoDate ? isoDate.replace(/-/g, '/') : '';
+  function dispDate(iso) { return iso ? iso.replace(/-/g, '/') : ''; }
+  function shortDate(iso) { var p = (iso || '').split('-'); return p.length === 3 ? p[1] + '/' + p[2] : iso; }
+  function normDate(s) {
+    var p = s.replace(/\//g, '-').split('-');
+    return p.length === 3 ? p[0] + '-' + p[1].padStart(2, '0') + '-' + p[2].padStart(2, '0') : todayStr();
   }
-
-  function formatShortDate(isoDate) {
-    if (!isoDate) return '';
-    var parts = isoDate.split('-');
-    return parts.length === 3 ? (parts[1] + '/' + parts[2]) : isoDate;
-  }
-
-  function normalizeDate(str) {
-    var parts = str.replace(/\//g, '-').split('-');
-    if (parts.length !== 3) return todayStr();
-    return parts[0] + '-' + parts[1].padStart(2, '0') + '-' + parts[2].padStart(2, '0');
-  }
-
-  function calcHD(admDateStr, refDateStr) {
-    if (!admDateStr) return '';
-    var start = new Date(admDateStr + 'T00:00:00');
-    var end = refDateStr ? new Date(refDateStr + 'T00:00:00') : new Date(todayStr() + 'T00:00:00');
-    if (isNaN(start.getTime())) return '';
-    var diff = Math.floor((end - start) / 86400000) + 1;
+  function calcHD(adm, ref) {
+    if (!adm) return '';
+    var s = new Date(adm + 'T00:00:00'), e = new Date((ref || todayStr()) + 'T00:00:00');
+    if (isNaN(s.getTime())) return '';
+    var diff = Math.floor((e - s) / 86400000) + 1;
     return diff > 0 ? 'HD #' + diff : 'Pre-adm';
   }
-
-  function escapeHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, function(m) {
-      return {'&':'&','<':'<','>':'>','"':'"',"'":'''}[m];
-    });
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, function(m) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; });
   }
-
-  // 相容舊版紀錄結構並正規化
-  function normalizeDateRecord(rec) {
-    if (!rec) return { blood: {}, otherLabs: [], exams: [] };
-    var blood = rec.blood || {};
-    var otherLabs = Array.isArray(rec.otherLabs) ? rec.otherLabs.slice() : [];
-    var rawExams = Array.isArray(rec.exams) ? rec.exams : [];
-    var exams = rawExams.map(function(ex) {
-      if (typeof ex === 'string') return ex;
-      if (ex && ex.name) return ex.name + ': ' + (ex.result || '');
-      return '';
+  function normRec(r) {
+    r = r || {};
+    var exams = (Array.isArray(r.exams) ? r.exams : []).map(function(x) {
+      return typeof x === 'string' ? x : (x && x.name ? x.name + ': ' + (x.result || '') : '');
     }).filter(Boolean);
-    return { blood: blood, otherLabs: otherLabs, exams: exams };
+    return { blood: r.blood || {}, otherLabs: Array.isArray(r.otherLabs) ? r.otherLabs.slice() : [], exams: exams };
   }
-
-  function purgeExpiredDischarged(list) {
-    var now = new Date();
-    var limitMs = 90 * 86400000;
+  function purgeExpired(list) {
+    var now = new Date(), lim = 90 * 86400000;
     return list.filter(function(p) {
       if (p.status !== 'discharged' || p.isSpecialCase || !p.dischargeDate) return true;
       var d = new Date(p.dischargeDate + 'T00:00:00');
-      return isNaN(d.getTime()) || (now - d) <= limitMs;
+      return isNaN(d.getTime()) || (now - d) <= lim;
     });
   }
 
   async function syncFromCloud() {
     var url = getGasUrl();
-    if (!url) {
-      setSyncBadge('', '未設定雲端');
-      return;
-    }
+    if (!url) { setSyncBadge('', '未設定雲端'); return; }
     setSyncBadge('syncing', '同步中...');
     try {
       var res = await fetch(url);
       var data = await res.json();
       if (data.status === 'success') {
-        patients = purgeExpiredDischarged(data.patients || []);
+        patients = purgeExpired(data.patients || []);
         localStorage.setItem('ward_patients_cache', JSON.stringify(patients));
         renderList();
-        var now = new Date();
-        setSyncBadge('ok', '已同步 (' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ')');
-      } else {
-        setSyncBadge('', '同步失敗');
-      }
-    } catch (e) {
-      setSyncBadge('', '離線快取模式');
-    }
+        var n = new Date();
+        setSyncBadge('ok', '已同步 (' + String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0') + ')');
+      } else setSyncBadge('', '同步失敗');
+    } catch (e) { setSyncBadge('', '離線快取模式'); }
   }
-
-  async function pushPatientToCloud(patient) {
+  async function pushPatient(p) {
     try { localStorage.setItem('ward_patients_cache', JSON.stringify(patients)); } catch (e) {}
     var url = getGasUrl();
     if (!url) return;
     setSyncBadge('syncing', '儲存至雲端...');
     try {
-      await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'upsert', patient: patient })
-      });
-      var now = new Date();
-      setSyncBadge('ok', '已同步 (' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ')');
-    } catch (e) {
-      setSyncBadge('', '雲端寫入失敗 (已存本機)');
-    }
+      await fetch(url, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'upsert', patient:p}) });
+      var n = new Date();
+      setSyncBadge('ok', '已同步 (' + String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0') + ')');
+    } catch (e) { setSyncBadge('', '雲端寫入失敗 (已存本機)'); }
   }
-
-  async function deletePatientFromCloud(id) {
+  async function deletePatient(id) {
     patients = patients.filter(function(p) { return p.id !== id; });
     try { localStorage.setItem('ward_patients_cache', JSON.stringify(patients)); } catch (e) {}
     renderList();
     var url = getGasUrl();
     if (!url) return;
-    try {
-      await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'delete', id: id })
-      });
-    } catch (e) {}
+    try { await fetch(url, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'delete', id:id}) }); } catch (e) {}
   }
 
-  // 核心排版函數：
-  // 1. 血液核心指標依序單行排列 + 其他檢驗數據緊接在下方
-  // 2. 影像或核醫檢查類放在同日期檢驗下方，另外獨立區塊
-  function formatSingleDateLabExam(dateStr, rawRec) {
-    var rec = normalizeDateRecord(rawRec);
-    var dispDate = formatDisplayDate(dateStr);
-    var labLines = [];
-
-    var b = rec.blood || {};
-    var pairs = [];
-    CORE_BLOOD_KEYS.forEach(function(k) {
-      if (b[k] !== undefined && String(b[k]).trim() !== '') {
-        pairs.push(k + ' ' + String(b[k]).trim());
-      }
-    });
-    if (pairs.length > 0) {
-      labLines.push(pairs.join(', '));
-    }
-
-    (rec.otherLabs || []).forEach(function(line) {
-      if (String(line).trim() !== '') {
-        labLines.push(String(line).trim());
-      }
-    });
-
-    var examLines = (rec.exams || []).map(function(x) { return String(x).trim(); }).filter(Boolean);
-
-    var output = [];
-    if (labLines.length > 0) {
-      output.push(dispDate);
-      output = output.concat(labLines);
-    }
-    if (examLines.length > 0) {
-      if (output.length > 0) output.push(''); // 檢驗與影像檢查間空一行獨立
-      output.push(dispDate);
-      output = output.concat(examLines);
-    }
-    return output.join('\n');
+  function formatSingleDate(dateStr, rawRec) {
+    var rec = normRec(rawRec), d = dispDate(dateStr), labLines = [];
+    var pairs = CORE_KEYS.filter(function(k) { return rec.blood[k] !== undefined && String(rec.blood[k]).trim() !== ''; })
+      .map(function(k) { return k + ' ' + String(rec.blood[k]).trim(); });
+    if (pairs.length) labLines.push(pairs.join(', '));
+    rec.otherLabs.forEach(function(l) { if (String(l).trim()) labLines.push(String(l).trim()); });
+    var examLines = rec.exams.map(function(x) { return String(x).trim(); }).filter(Boolean);
+    var out = [];
+    if (labLines.length) { out.push(d); out = out.concat(labLines); }
+    if (examLines.length) { if (out.length) out.push(''); out.push(d); out = out.concat(examLines); }
+    return out.join('\n');
   }
-
-  function formatAllLabsAndExams(p) {
+  function formatAllLabs(p) {
     if (!p.recordsByDate) return '';
-    var dates = Object.keys(p.recordsByDate).sort();
-    var blocks = [];
-    dates.forEach(function(d) {
-      var txt = formatSingleDateLabExam(d, p.recordsByDate[d]);
-      if (txt) blocks.push(txt);
-    });
-    return blocks.join('\n\n');
+    return Object.keys(p.recordsByDate).sort().map(function(d) { return formatSingleDate(d, p.recordsByDate[d]); }).filter(Boolean).join('\n\n');
   }
-
-  function getLatestLabSummary(p) {
+  function getLatestLab(p) {
     if (!p.recordsByDate) return '';
     var dates = Object.keys(p.recordsByDate).sort().reverse();
     for (var i = 0; i < dates.length; i++) {
-      var txt = formatSingleDateLabExam(dates[i], p.recordsByDate[dates[i]]);
-      if (txt) return txt;
+      var t = formatSingleDate(dates[i], p.recordsByDate[dates[i]]);
+      if (t) return t;
     }
     return '';
   }
 
-  function renderBedTrailText(p) {
-    var hist = p.bedHistory || [];
-    if (hist.length <= 1) return '';
-    return '轉床歷程：' + hist.map(function(h) {
-      return formatShortDate(h.date) + ' ' + h.bed;
-    }).join(' → ');
-  }
-
   function renderList() {
-    var activeList = patients.filter(function(p) { return p.status !== 'discharged'; });
-    var dischargedList = patients.filter(function(p) { return p.status === 'discharged'; });
-
-    document.getElementById('count-active').textContent = activeList.length;
-    document.getElementById('count-discharged').textContent = dischargedList.length;
-
+    var active = patients.filter(function(p) { return p.status !== 'discharged'; });
+    var dis = patients.filter(function(p) { return p.status === 'discharged'; });
+    document.getElementById('count-active').textContent = active.length;
+    document.getElementById('count-discharged').textContent = dis.length;
     var grid = document.getElementById('patientGrid');
     grid.innerHTML = '';
-
-    var displayList = currentTab === 'active' ? activeList : dischargedList;
+    var list = currentTab === 'active' ? active : dis;
     if (currentTab === 'discharged') {
       var kw = (document.getElementById('searchDischarged').value || '').toLowerCase();
-      var specialOnly = document.getElementById('filterSpecialOnly').checked;
-      displayList = displayList.filter(function(p) {
-        if (specialOnly && !p.isSpecialCase) return false;
-        if (!kw) return true;
-        var hay = ((p.bed || '') + ' ' + p.maskedName + ' ' + p.maskedMrn + ' ' + p.primaryDx + ' ' + (p.otherDx || []).join(' ')).toLowerCase();
-        return hay.indexOf(kw) !== -1;
+      var spOnly = document.getElementById('filterSpecialOnly').checked;
+      list = list.filter(function(p) {
+        if (spOnly && !p.isSpecialCase) return false;
+        return !kw || ((p.bed||'')+' '+p.maskedName+' '+p.maskedMrn+' '+p.primaryDx+' '+(p.otherDx||[]).join(' ')).toLowerCase().indexOf(kw) !== -1;
       });
     }
-
-    if (displayList.length === 0) {
-      grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--muted);">目前沒有符合條件的病患資料，請點擊右上角「＋ 新增病患」或「📋 截圖辨識 / 智慧貼上」</div>';
+    if (!list.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);">目前沒有病患資料，請點擊右上角「＋ 新增病患」或「📋 截圖辨識 / 智慧貼上」</div>';
       return;
     }
-
-    displayList.forEach(function(p) {
+    list.forEach(function(p) {
       var card = document.createElement('div');
       card.className = 'p-card';
-
-      var hdText = p.status === 'discharged' ? '出院: ' + formatDisplayDate(p.dischargeDate) : calcHD(p.admissionDate);
-      var bedBadge = p.bed ? '<span class="bed-badge">🛏️ ' + escapeHtml(p.bed) + '</span>' : '';
-      var bedTrail = renderBedTrailText(p);
-
-      var retentionTag = '';
+      var hd = p.status === 'discharged' ? '出院: ' + dispDate(p.dischargeDate) : calcHD(p.admissionDate);
+      var bedHtml = p.bed ? '<span class="bed-badge">🛏️ ' + esc(p.bed) + '</span>' : '';
+      var trail = (p.bedHistory && p.bedHistory.length > 1)
+        ? '<div class="bed-trail">轉床歷程：' + p.bedHistory.map(function(h) { return shortDate(h.date) + ' ' + esc(h.bed); }).join(' → ') + '</div>' : '';
+      var retTag = '';
       if (p.status === 'discharged') {
-        if (p.isSpecialCase) {
-          retentionTag = '<span class="pending-tag" style="background:#dbeafe; color:#1e40af;">⭐ 特殊案例永久保存</span>';
-        } else if (p.dischargeDate) {
-          var daysPassed = Math.floor((new Date() - new Date(p.dischargeDate + 'T00:00:00')) / 86400000);
-          var daysLeft = Math.max(0, 90 - daysPassed);
-          retentionTag = '<span class="pending-tag">⏳ 剩餘 ' + daysLeft + ' 天自動刪除</span>';
+        if (p.isSpecialCase) retTag = '<span class="pending-tag" style="background:#dbeafe;color:#1e40af;">⭐ 特殊案例永久保存</span>';
+        else if (p.dischargeDate) {
+          var left = Math.max(0, 90 - Math.floor((new Date() - new Date(p.dischargeDate + 'T00:00:00')) / 86400000));
+          retTag = '<span class="pending-tag">⏳ 剩餘 ' + left + ' 天自動刪除</span>';
         }
       }
+      var pendings = (p.pendingItems || []).map(function(x) { return '<span class="pending-tag">⏳ ' + esc(x) + '</span>'; }).join('');
+      var otherDx = (p.otherDx && p.otherDx.length) ? '<div class="dx-other">' + p.otherDx.map(function(d, i) { return (i+2)+'. '+esc(d); }).join('<br/>') + '</div>' : '';
+      var extra = p.status === 'discharged'
+        ? '<button type="button" class="btn-sm" data-act="toggleSpecial" data-id="'+p.id+'">'+(p.isSpecialCase?'取消特殊':'⭐ 設特殊')+'</button><button type="button" class="btn-sm" data-act="restore" data-id="'+p.id+'">↩️ 轉回住院</button><button type="button" class="btn-danger btn-sm" data-act="delete" data-id="'+p.id+'">刪除</button>'
+        : '<button type="button" class="btn-sm" data-act="discharge" data-id="'+p.id+'">🏥 出院</button>';
 
-      var latestLab = getLatestLabSummary(p);
-      var pendings = (p.pendingItems || []).map(function(item) {
-        return '<span class="pending-tag">⏳ ' + escapeHtml(item) + '</span>';
-      }).join('');
-
-      var otherDxHtml = (p.otherDx && p.otherDx.length)
-        ? '<div class="dx-other">' + p.otherDx.map(function(d, idx) { return (idx + 2) + '. ' + escapeHtml(d); }).join('<br/>') + '</div>'
-        : '';
-
-      var extraBtns = p.status === 'discharged'
-        ? '<button type="button" class="btn-sm" data-act="toggleSpecial" data-id="' + p.id + '">' + (p.isSpecialCase ? '取消特殊' : '⭐ 設特殊') + '</button>' +
-          '<button type="button" class="btn-sm" data-act="restore" data-id="' + p.id + '">↩️ 轉回住院</button>' +
-          '<button type="button" class="btn-danger btn-sm" data-act="delete" data-id="' + p.id + '">刪除</button>'
-        : '<button type="button" class="btn-sm" data-act="discharge" data-id="' + p.id + '">🏥 出院</button>';
-
-      card.innerHTML =
-        '<div>' +
-          '<div class="p-card-header">' +
-            '<div>' +
-              '<div class="p-title">' + bedBadge + (p.isSpecialCase ? '⭐ ' : '') + escapeHtml(p.maskedName) + ' <span style="font-weight:400; font-size:0.9rem; color:var(--muted);">(' + escapeHtml(p.age || '-') + ')</span></div>' +
-              '<div style="margin-top:3px;"><span class="p-mrn">' + escapeHtml(p.maskedMrn) + '</span> <span style="font-size:0.8rem; color:var(--muted); margin-left:6px;">Adm: ' + formatDisplayDate(p.admissionDate) + '</span></div>' +
-              (bedTrail ? '<div class="bed-trail">' + escapeHtml(bedTrail) + '</div>' : '') +
-            '</div>' +
-            '<span class="hd-badge">' + hdText + '</span>' +
-          '</div>' +
-          '<div class="dx-box"><div class="dx-primary">1. ' + escapeHtml(p.primaryDx || '未填寫主診斷') + '</div>' + otherDxHtml + '</div>' +
-          '<div class="card-preview">' + escapeHtml(latestLab || '尚無檢驗報告') + '</div>' +
-          '<div>' + retentionTag + pendings + '</div>' +
-        '</div>' +
-        '<div class="card-actions">' +
-          '<button type="button" class="btn-primary btn-sm" data-act="edit" data-id="' + p.id + '">🩺 查房 / 編輯</button>' +
-          '<button type="button" class="btn-teal btn-sm" data-act="vsnote" data-id="' + p.id + '">📝 VS Note</button>' +
-          extraBtns +
-        '</div>';
-
+      card.innerHTML = '<div><div class="p-card-header"><div><div class="p-title">' + bedHtml + (p.isSpecialCase?'⭐ ':'') + esc(p.maskedName) + ' <span style="font-weight:400;font-size:0.9rem;color:var(--muted);">(' + esc(p.age||'-') + ')</span></div><div style="margin-top:3px;"><span class="p-mrn">' + esc(p.maskedMrn) + '</span> <span style="font-size:0.8rem;color:var(--muted);margin-left:6px;">Adm: ' + dispDate(p.admissionDate) + '</span></div>' + trail + '</div><span class="hd-badge">' + hd + '</span></div><div class="dx-box"><div class="dx-primary">1. ' + esc(p.primaryDx||'未填寫主診斷') + '</div>' + otherDx + '</div><div class="card-preview">' + esc(getLatestLab(p)||'尚無檢驗報告') + '</div><div>' + retTag + pendings + '</div></div><div class="card-actions"><button type="button" class="btn-primary btn-sm" data-act="edit" data-id="'+p.id+'">🩺 查房 / 編輯</button><button type="button" class="btn-teal btn-sm" data-act="vsnote" data-id="'+p.id+'">📝 VS Note</button>' + extra + '</div>';
       grid.appendChild(card);
     });
   }
 
-  function openModal(id) {
-    document.getElementById(id).classList.add('open');
-  }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
-  }
-
-  function openPatientModal(patientId) {
-    if (patientId) {
-      var found = patients.find(function(p) { return p.id === patientId; });
-      workingPatient = JSON.parse(JSON.stringify(found));
+  function openPatientModal(id) {
+    if (id) {
+      workingPatient = JSON.parse(JSON.stringify(patients.find(function(p) { return p.id === id; })));
     } else {
-      workingPatient = {
-        id: 'p_' + Date.now(),
-        bed: '',
-        bedHistory: [],
-        maskedName: '',
-        maskedMrn: '',
-        age: '',
-        primaryDx: '',
-        otherDx: [],
-        admissionDate: todayStr(),
-        status: 'active',
-        dischargeDate: '',
-        isSpecialCase: false,
-        pendingItems: [],
-        recordsByDate: {},
-        roundsByDate: {}
-      };
+      workingPatient = { id:'p_'+Date.now(), bed:'', bedHistory:[], maskedName:'', maskedMrn:'', age:'', primaryDx:'', otherDx:[], admissionDate:todayStr(), status:'active', dischargeDate:'', isSpecialCase:false, pendingItems:[], recordsByDate:{}, roundsByDate:{} };
     }
-
     if (!Array.isArray(workingPatient.bedHistory)) {
-      workingPatient.bedHistory = workingPatient.bed
-        ? [{ date: workingPatient.admissionDate || todayStr(), bed: workingPatient.bed }]
-        : [];
+      workingPatient.bedHistory = workingPatient.bed ? [{ date: workingPatient.admissionDate || todayStr(), bed: workingPatient.bed }] : [];
     }
-
-    // 正規化所有日期報告格式
     if (!workingPatient.recordsByDate) workingPatient.recordsByDate = {};
-    Object.keys(workingPatient.recordsByDate).forEach(function(d) {
-      workingPatient.recordsByDate[d] = normalizeDateRecord(workingPatient.recordsByDate[d]);
-    });
+    Object.keys(workingPatient.recordsByDate).forEach(function(d) { workingPatient.recordsByDate[d] = normRec(workingPatient.recordsByDate[d]); });
 
     document.getElementById('pBed').value = workingPatient.bed || '';
     document.getElementById('pName').value = workingPatient.maskedName;
@@ -1048,219 +534,372 @@ window.onerror = function(msg, url, line) {
     document.getElementById('pOtherDx').value = (workingPatient.otherDx || []).join('\n');
     document.getElementById('pSpecialCase').checked = !!workingPatient.isSpecialCase;
     document.getElementById('transferBedBox').style.display = 'none';
-
-    var today = todayStr();
-    document.getElementById('roundDate').value = today;
+    document.getElementById('roundDate').value = todayStr();
     document.getElementById('modalHdBadge').textContent = calcHD(workingPatient.admissionDate);
 
-    renderBedHistory();
-    loadRoundDateView();
-    renderPendingItems();
-    renderEditableRecords();
-
-    document.getElementById('btnDischargeAction').style.display =
-      workingPatient.status === 'discharged' ? 'none' : 'inline-block';
-
+    renderBedHistory(); loadRoundDateView(); renderPendingItems(); renderEditableRecords();
+    document.getElementById('btnDischargeAction').style.display = workingPatient.status === 'discharged' ? 'none' : 'inline-block';
     openModal('patientModal');
   }
 
   function renderBedHistory() {
-    var box = document.getElementById('bedHistoryBox');
-    var hist = workingPatient.bedHistory || [];
-    if (!hist.length) {
-      box.style.display = 'none';
-      return;
-    }
+    var box = document.getElementById('bedHistoryBox'), hist = workingPatient.bedHistory || [];
+    if (!hist.length) { box.style.display = 'none'; return; }
     box.style.display = 'block';
-    box.innerHTML = '<div style="font-weight:600; color:#475569; margin-bottom:4px;">🛏️ 床位更動歷程：</div>' +
-      hist.map(function(h, idx) {
-        return '<span class="bed-chip">' +
-          '<span>' + formatDisplayDate(h.date) + ' <strong>' + escapeHtml(h.bed) + '</strong></span>' +
-          '<button type="button" style="border:none; background:transparent; padding:0 2px; color:#94a3b8; font-size:0.75rem;" data-del-bed-idx="' + idx + '" title="刪除此筆床位紀錄">✕</button>' +
-        '</span>' + (idx < hist.length - 1 ? ' → ' : '');
-      }).join('');
+    box.innerHTML = '<div style="font-weight:600;color:#475569;margin-bottom:4px;">🛏️ 床位更動歷程：</div>' + hist.map(function(h, idx) {
+      return '<span class="bed-chip"><span>' + dispDate(h.date) + ' <strong>' + esc(h.bed) + '</strong></span><button type="button" style="border:none;background:transparent;padding:0 2px;color:#94a3b8;font-size:0.75rem;" data-del-bed-idx="'+idx+'">✕</button></span>';
+    }).join(' → ');
   }
 
   function loadRoundDateView() {
     var rDate = document.getElementById('roundDate').value || todayStr();
     if (!workingPatient.roundsByDate) workingPatient.roundsByDate = {};
-    if (!workingPatient.roundsByDate[rDate]) {
-      workingPatient.roundsByDate[rDate] = { plannedOrders: [], spirit: '', appetite: '', postNote: '' };
-    }
-
+    if (!workingPatient.roundsByDate[rDate]) workingPatient.roundsByDate[rDate] = { plannedOrders:[], spirit:'', appetite:'', postNote:'' };
     var prevDates = Object.keys(workingPatient.roundsByDate).filter(function(d) { return d < rDate; }).sort().reverse();
     var prevBox = document.getElementById('prevRoundBox');
-    if (prevDates.length > 0) {
-      var prevD = prevDates[0];
-      var prevData = workingPatient.roundsByDate[prevD];
-      var unexecuted = (prevData.plannedOrders || []).filter(function(o) { return !o.done; }).map(function(o) { return o.text; });
-      var executed = (prevData.plannedOrders || []).filter(function(o) { return o.done; }).map(function(o) { return o.text; });
-
+    if (prevDates.length) {
+      var prevD = prevDates[0], prev = workingPatient.roundsByDate[prevD];
+      var unex = (prev.plannedOrders || []).filter(function(o) { return !o.done; }).map(function(o) { return o.text; });
+      var exec = (prev.plannedOrders || []).filter(function(o) { return o.done; }).map(function(o) { return o.text; });
       prevBox.style.display = 'block';
-      prevBox.innerHTML =
-        '<div style="font-weight:700; color:#92400e; margin-bottom:4px;">📌 前次查房回顧 (' + formatDisplayDate(prevD) + ')</div>' +
-        '<div><strong>精神 / 食慾：</strong>精神 ' + (prevData.spirit || '-') + ' ｜ 食慾 ' + (prevData.appetite || '-') + '</div>' +
-        (unexecuted.length ? '<div style="color:#b91c1c;"><strong>⚠️ 昨日未交代下去的 Order：</strong>' + escapeHtml(unexecuted.join('；')) + '</div>' : '') +
-        (executed.length ? '<div><strong>✅ 已開立 Order：</strong>' + escapeHtml(executed.join('；')) + '</div>' : '') +
-        (prevData.postNote ? '<div><strong>📝 查房後註記：</strong>' + escapeHtml(prevData.postNote) + '</div>' : '');
-    } else {
-      prevBox.style.display = 'none';
-    }
+      prevBox.innerHTML = '<div style="font-weight:700;color:#92400e;margin-bottom:4px;">📌 前次查房回顧 (' + dispDate(prevD) + ')</div><div><strong>精神 / 食慾：</strong>精神 ' + (prev.spirit||'-') + ' ｜ 食慾 ' + (prev.appetite||'-') + '</div>' +
+        (unex.length ? '<div style="color:#b91c1c;"><strong>⚠️ 昨日未交代下去的 Order：</strong>' + esc(unex.join('；')) + '</div>' : '') +
+        (exec.length ? '<div><strong>✅ 已開立 Order：</strong>' + esc(exec.join('；')) + '</div>' : '') +
+        (prev.postNote ? '<div><strong>📝 查房後註記：</strong>' + esc(prev.postNote) + '</div>' : '');
+    } else prevBox.style.display = 'none';
 
     var cur = workingPatient.roundsByDate[rDate];
     document.getElementById('postRoundNote').value = cur.postNote || '';
-    updatePillUI('spirit', cur.spirit);
-    updatePillUI('appetite', cur.appetite);
-    renderPlannedOrders();
+    updatePillUI('spirit', cur.spirit); updatePillUI('appetite', cur.appetite); renderPlannedOrders();
   }
 
-  function syncRoundFormToWorking() {
+  function syncRoundForm() {
     var rDate = document.getElementById('roundDate').value || todayStr();
-    if (!workingPatient.roundsByDate[rDate]) {
-      workingPatient.roundsByDate[rDate] = { plannedOrders: [], spirit: '', appetite: '', postNote: '' };
-    }
+    if (!workingPatient.roundsByDate[rDate]) workingPatient.roundsByDate[rDate] = { plannedOrders:[], spirit:'', appetite:'', postNote:'' };
     workingPatient.roundsByDate[rDate].postNote = document.getElementById('postRoundNote').value;
   }
 
   function renderPlannedOrders() {
     var rDate = document.getElementById('roundDate').value || todayStr();
     var list = (workingPatient.roundsByDate[rDate] && workingPatient.roundsByDate[rDate].plannedOrders) || [];
-    var container = document.getElementById('plannedOrdersList');
-    if (!list.length) {
-      container.innerHTML = '<div style="padding:10px; color:var(--muted); font-size:0.82rem;">尚無預計 Order</div>';
-      return;
-    }
-    container.innerHTML = list.map(function(item, idx) {
-      return '<div class="order-item ' + (item.done ? '' : 'unexecuted') + '">' +
-        '<input type="checkbox" data-order-toggle="' + idx + '" ' + (item.done ? 'checked' : '') + ' />' +
-        '<span style="flex:1; ' + (item.done ? 'text-decoration:line-through; color:var(--muted);' : '') + '">' +
-        escapeHtml(item.text) + (item.done ? '' : ' <strong style="font-size:0.75rem;">[未交代]</strong>') +
-        '</span>' +
-        '<button type="button" class="btn-sm" style="border:none; background:transparent; color:var(--muted);" data-order-del="' + idx + '">✕</button>' +
-      '</div>';
+    var c = document.getElementById('plannedOrdersList');
+    if (!list.length) { c.innerHTML = '<div style="padding:10px;color:var(--muted);font-size:0.82rem;">尚無預計 Order</div>'; return; }
+    c.innerHTML = list.map(function(it, idx) {
+      return '<div class="order-item '+(it.done?'':'unexecuted')+'"><input type="checkbox" data-order-toggle="'+idx+'" '+(it.done?'checked':'')+' /><span style="flex:1;'+(it.done?'text-decoration:line-through;color:var(--muted);':'')+'">'+esc(it.text)+(it.done?'':' <strong style="font-size:0.75rem;">[未交代]</strong>')+'</span><button type="button" class="btn-sm" style="border:none;background:transparent;color:var(--muted);" data-order-del="'+idx+'">✕</button></div>';
     }).join('');
   }
 
   function updatePillUI(type, val) {
-    var group = document.getElementById(type === 'spirit' ? 'spiritGroup' : 'appetiteGroup');
-    Array.from(group.querySelectorAll('.pill-btn')).forEach(function(btn) {
-      btn.classList.toggle('active', btn.getAttribute('data-val') === val);
+    Array.from(document.getElementById(type === 'spirit' ? 'spiritGroup' : 'appetiteGroup').querySelectorAll('.pill-btn')).forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-val') === val);
     });
   }
 
   function renderPendingItems() {
-    var container = document.getElementById('pendingItemsList');
-    var list = workingPatient.pendingItems || [];
-    if (!list.length) {
-      container.innerHTML = '<span style="font-size:0.82rem; color:var(--muted);">目前無 pending 項目</span>';
-      return;
-    }
-    container.innerHTML = list.map(function(item, idx) {
-      return '<span class="pending-tag" style="display:inline-flex; align-items:center; gap:6px; padding:4px 8px;">' +
-        '⏳ ' + escapeHtml(item) +
-        ' <button type="button" style="padding:0 4px; font-size:0.75rem; border:none; background:rgba(0,0,0,0.08);" data-pending-done="' + idx + '">✔ 完成</button>' +
-      '</span>';
+    var c = document.getElementById('pendingItemsList'), list = workingPatient.pendingItems || [];
+    if (!list.length) { c.innerHTML = '<span style="font-size:0.82rem;color:var(--muted);">目前無 pending 項目</span>'; return; }
+    c.innerHTML = list.map(function(it, idx) {
+      return '<span class="pending-tag" style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;">⏳ ' + esc(it) + ' <button type="button" style="padding:0 4px;font-size:0.75rem;border:none;background:rgba(0,0,0,0.08);" data-pending-done="'+idx+'">✔ 完成</button></span>';
     }).join('');
   }
 
-  // 渲染可隨時手動編輯的「依日期檢驗與影像檢查卡片」
   function renderEditableRecords() {
-    var container = document.getElementById('editableRecordsContainer');
+    var c = document.getElementById('editableRecordsContainer');
     var dates = Object.keys(workingPatient.recordsByDate || {}).sort().reverse();
+    if (!dates.length) {
+      c.innerHTML = '<div style="padding:14px;text-align:center;border:1px dashed #cbd5e1;border-radius:8px;color:var(--muted);font-size:0.86rem;">尚無檢驗檢查紀錄。可點擊「＋ 新增空白日期報告」手動輸入，或使用「📋 貼上辨識報告匯入」。</div>';
+      updatePreview(); return;
+    }
+    c.innerHTML = dates.map(function(d) {
+      var rec = normRec(workingPatient.recordsByDate[d]);
+      workingPatient.recordsByDate[d] = rec;
+      var bloodHtml = CORE_KEYS.map(function(k) {
+        return '<div class="mini-field"><label>'+k+'</label><input type="text" data-rec-date="'+d+'" data-blood-key="'+k+'" value="'+esc(rec.blood[k]||'')+'" placeholder="-" /></div>';
+      }).join('');
+      return '<div class="date-record-card"><div class="date-record-header"><div style="display:flex;align-items:center;gap:8px;"><strong>📅 報告日期：</strong><input type="date" data-change-rec-date="'+d+'" value="'+d+'" style="width:auto;padding:3px 6px;font-weight:600;" /></div><button type="button" class="btn-sm btn-danger" data-del-lab-date="'+d+'">🗑️ 刪除此日</button></div><div style="font-size:0.78rem;font-weight:600;color:#334155;margin-bottom:4px;">血液核心指標（自動依序排在同一行）：</div><div class="mini-blood-grid">' + bloodHtml + '</div><div class="grid-2"><div><label style="font-size:0.78rem;">其他檢驗 Data（生化、電解質、U/A、B/C、FilmArray 等）：</label><textarea rows="3" data-rec-date="'+d+'" data-rec-field="otherLabs" placeholder="如：BUN 12, Cr 0.5, AST 32, ALT 28&#10;U/A: WBC 50-100/HPF">' + esc(rec.otherLabs.join('\n')) + '</textarea></div><div><label style="font-size:0.78rem;">影像 / 核醫檢查（CXR, Water’s view, Sono, DMSA 等）：</label><textarea rows="3" data-rec-date="'+d+'" data-rec-field="exams" placeholder="如：CXR: No active lung lesion&#10;DMSA: Left upper pole cortical defect">' + esc(rec.exams.join('\n')) + '</textarea></div></div></div>';
+    }).join('');
+    updatePreview();
+  }
 
-    if (dates.length === 0) {
-      container.innerHTML = '<div style="padding:14px; text-align:center; border:1px dashed #cbd5e1; border-radius:8px; color:var(--muted); font-size:0.86rem;">尚無檢驗檢查紀錄。可點擊上方「＋ 新增空白日期報告」手動輸入，或使用「📋 貼上辨識報告匯入」。</div>';
-      updateFormattedPreview();
+  function updatePreview() {
+    var box = document.getElementById('labExamFormattedBox');
+    if (box && workingPatient) box.textContent = formatAllLabs(workingPatient) || '尚無檢驗檢查資料';
+  }
+
+  function generateVsNote(p) {
+    var dx = ['1. ' + (p.primaryDx || '')].concat((p.otherDx || []).map(function(d, i) { return (i+2)+'. '+d; }));
+    var rDates = Object.keys(p.roundsByDate || {}).sort().reverse();
+    var lr = rDates.length ? p.roundsByDate[rDates[0]] : null;
+    var plan = [];
+    if (lr) {
+      (lr.plannedOrders || []).forEach(function(o) { plan.push('- ' + o.text + (o.done ? '' : ' (to be ordered)')); });
+      if (lr.postNote) plan.push('- Note: ' + lr.postNote);
+      if (lr.spirit || lr.appetite) plan.push('- General condition: activity ' + (lr.spirit||'fair') + ', appetite ' + (lr.appetite||'fair'));
+    }
+    if (p.pendingItems && p.pendingItems.length) plan.push('- Pending: ' + p.pendingItems.join('; '));
+    if (!plan.length) plan.push('- Keep current management and close monitoring');
+    return 'Dx:\n' + dx.join('\n') + '\n\nLab. & Exam.\n' + (formatAllLabs(p) || 'Nil') + '\n\nPlan:\n' + plan.join('\n');
+  }
+
+  async function processPaste() {
+    var raw = document.getElementById('smartPasteText').value;
+    if (!raw.trim()) return;
+    var bedM = raw.match(/(?:床位|床號|Bed)[：:\s]+([^\s\n,，]+)/i);
+    var nameM = raw.match(/(?:姓名|Name)[：:\s]+([^\s\n,，]+)/i);
+    var mrnM = raw.match(/(?:病歷號|MRN|Chart\s*No\.?)[：:\s]+([A-Za-z0-9]+)/i);
+    var ageM = raw.match(/(?:年齡|年紀|Age)[：:\s]+([^\s\n,，]+)/i);
+    var admM = raw.match(/(?:入院日|Admission(?:\s*Date)?)[：:\s]+(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})/i);
+    var dxM = raw.match(/(?:主診斷|Primary\s*Dx|Diagnosis)[：:\s]+([^\n]+)/i);
+
+    var pBed = bedM ? bedM[1].trim() : '', pName = nameM ? maskName(nameM[1]) : '', pMrn = mrnM ? maskMRN(mrnM[1]) : '';
+    var pAge = ageM ? ageM[1].trim() : '', pAdm = admM ? normDate(admM[1]) : '', pDx = dxM ? dxM[1].trim() : '';
+
+    var target;
+    if (attachPasteToWorking && workingPatient) target = workingPatient;
+    else {
+      var ex = pMrn ? patients.find(function(p) { return p.maskedMrn === pMrn; }) : null;
+      target = ex ? JSON.parse(JSON.stringify(ex)) : { id:'p_'+Date.now(), bed:pBed, bedHistory:pBed?[{date:pAdm||todayStr(),bed:pBed}]:[], maskedName:pName||'O新病患', maskedMrn:pMrn||'', age:pAge, primaryDx:pDx, otherDx:[], admissionDate:pAdm||todayStr(), status:'active', dischargeDate:'', isSpecialCase:false, pendingItems:[], recordsByDate:{}, roundsByDate:{} };
+    }
+    if (!Array.isArray(target.bedHistory)) target.bedHistory = [];
+    if (pBed && target.bed !== pBed) {
+      target.bed = pBed;
+      if (!target.bedHistory.length || target.bedHistory[target.bedHistory.length-1].bed !== pBed) target.bedHistory.push({date:todayStr(), bed:pBed});
+    }
+    if (pName && !target.maskedName) target.maskedName = pName;
+    if (pMrn && !target.maskedMrn) target.maskedMrn = pMrn;
+    if (pAge) target.age = pAge;
+    if (pAdm) target.admissionDate = pAdm;
+    if (pDx && !target.primaryDx) target.primaryDx = pDx;
+
+    var activeDate = todayStr();
+    var corePats = [
+      {k:'WBC',r:/^(?:Blood\s+)?WBC\s*[:：=]?\s*([0-9.]+)/i}, {k:'Seg',r:/^(?:Seg|Neut(?:rophil)?)\s*[:：=]?\s*([0-9.]+%?)/i},
+      {k:'Hb',r:/^(?:Hb|Hgb)\s*[:：=]?\s*([0-9.]+)/i}, {k:'PLT',r:/^(?:PLT|Platelet)\s*[:：=]?\s*([0-9.]+)/i},
+      {k:'CRP',r:/^CRP\s*[:：=]?\s*([<>]?[0-9.]+)/i}, {k:'Procalcitonin',r:/^(?:Procalcitonin|PCT)\s*[:：=]?\s*([<>]?[0-9.]+)/i},
+      {k:'ESR',r:/^ESR\s*[:：=]?\s*([0-9.]+)/i}
+    ];
+    var examRe = /^(?:CXR|KUB|Water['’]?s\s*view|CT|MRI|MRA|MRV|Sono|US|Ultrasound|Echo|UCG|DMSA|VCUG|MAG3|Bone\s*scan|Gallium|PET|EEG|EKG|ECG|X-?ray|X光|超音波|電腦斷層|核磁共振|核醫|心超|腦波)\b/i;
+
+    raw.split('\n').map(function(l) { return l.trim(); }).filter(Boolean).forEach(function(line) {
+      if (/^[=\-_*]{3,}$/.test(line)) return;
+      var dOnly = line.match(/^(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})(?:\s*(.*))?$/);
+      if (dOnly && !/入院|Admission/i.test(line)) { activeDate = normDate(dOnly[1]); if (!dOnly[2]) return; line = dOnly[2].trim(); }
+      target.recordsByDate[activeDate] = normRec(target.recordsByDate[activeDate]);
+      if (/^(?:床位|床號|Bed|姓名|Name|病歷號|MRN|Chart|年齡|年紀|Age|入院日|Admission|主診斷|Primary\s*Dx|Diagnosis)[：:\s]/i.test(line)) return;
+      if (/pending/i.test(line)) {
+        var cp = dispDate(activeDate) + ' ' + line.replace(/^[-*•]\s*/, '');
+        if (target.pendingItems.indexOf(cp) === -1) target.pendingItems.push(cp);
+        return;
+      }
+      if (examRe.test(line)) {
+        if (target.recordsByDate[activeDate].exams.indexOf(line) === -1) target.recordsByDate[activeDate].exams.push(line);
+        return;
+      }
+      if (/^(?:U\/A|Urine|CSF|Ascites|Pleural|Synovial|Stool|B\/C|U\/C|Sp\/C|St\/C|Pus|FilmArray|Culture|Gram)/i.test(line)) {
+        if (target.recordsByDate[activeDate].otherLabs.indexOf(line) === -1) target.recordsByDate[activeDate].otherLabs.push(line);
+        return;
+      }
+      var left = [];
+      line.split(/[,，;；]\s*/).map(function(s) { return s.trim(); }).filter(Boolean).forEach(function(seg) {
+        var hit = false;
+        for (var i = 0; i < corePats.length; i++) {
+          var m = seg.match(corePats[i].r);
+          if (m) { target.recordsByDate[activeDate].blood[corePats[i].k] = m[1]; hit = true; break; }
+        }
+        if (!hit) left.push(seg);
+      });
+      if (left.length) {
+        var comb = left.join(', ');
+        if (target.recordsByDate[activeDate].otherLabs.indexOf(comb) === -1) target.recordsByDate[activeDate].otherLabs.push(comb);
+      }
+    });
+
+    closeModal('smartPasteModal');
+    if (attachPasteToWorking) { workingPatient = target; renderPendingItems(); renderEditableRecords(); }
+    else {
+      var idx = patients.findIndex(function(p) { return p.id === target.id; });
+      if (idx >= 0) patients[idx] = target; else patients.unshift(target);
+      renderList(); await pushPatient(target); openPatientModal(target.id);
+    }
+  }
+
+  document.body.addEventListener('click', async function(e) {
+    var cBtn = e.target.closest('[data-close]');
+    if (cBtn) { closeModal(cBtn.getAttribute('data-close')); return; }
+
+    var pill = e.target.closest('[data-pill]');
+    if (pill && workingPatient) {
+      var t = pill.getAttribute('data-pill'), v = pill.getAttribute('data-val'), rd = document.getElementById('roundDate').value || todayStr();
+      workingPatient.roundsByDate[rd][t] = v; updatePillUI(t, v); return;
+    }
+    if (e.target.hasAttribute('data-del-bed-idx') && workingPatient) {
+      workingPatient.bedHistory.splice(Number(e.target.getAttribute('data-del-bed-idx')), 1); renderBedHistory(); return;
+    }
+    if (e.target.hasAttribute('data-order-del') && workingPatient) {
+      var rd2 = document.getElementById('roundDate').value || todayStr();
+      workingPatient.roundsByDate[rd2].plannedOrders.splice(Number(e.target.getAttribute('data-order-del')), 1); renderPlannedOrders(); return;
+    }
+    if (e.target.hasAttribute('data-pending-done') && workingPatient) {
+      workingPatient.pendingItems.splice(Number(e.target.getAttribute('data-pending-done')), 1); renderPendingItems(); return;
+    }
+    if (e.target.hasAttribute('data-del-lab-date') && workingPatient) {
+      var dd = e.target.getAttribute('data-del-lab-date');
+      if (confirm('確定刪除 ' + dispDate(dd) + ' 的紀錄？')) { delete workingPatient.recordsByDate[dd]; renderEditableRecords(); }
       return;
     }
 
-    container.innerHTML = dates.map(function(d) {
-      var rec = normalizeDateRecord(workingPatient.recordsByDate[d]);
-      workingPatient.recordsByDate[d] = rec;
+    var cardBtn = e.target.closest('button[data-act]');
+    if (cardBtn) {
+      var act = cardBtn.getAttribute('data-act'), id = cardBtn.getAttribute('data-id'), p = patients.find(function(x) { return x.id === id; });
+      if (!p) return;
+      if (act === 'edit') openPatientModal(id);
+      else if (act === 'vsnote') { document.getElementById('vsNoteOutput').value = generateVsNote(p); openModal('vsNoteModal'); }
+      else if (act === 'discharge') { dischargeTargetId = id; document.getElementById('dischargeDateInput').value = todayStr(); document.getElementById('dischargeSpecialCheck').checked = !!p.isSpecialCase; openModal('dischargeModal'); }
+      else if (act === 'toggleSpecial') { p.isSpecialCase = !p.isSpecialCase; renderList(); await pushPatient(p); }
+      else if (act === 'restore') { p.status = 'active'; p.dischargeDate = ''; renderList(); await pushPatient(p); }
+      else if (act === 'delete' && confirm('確定永久刪除此筆紀錄？')) await deletePatient(id);
+      return;
+    }
 
-      var bloodInputsHtml = CORE_BLOOD_KEYS.map(function(k) {
-        return '<div class="mini-field">' +
-          '<label>' + k + '</label>' +
-          '<input type="text" data-rec-date="' + d + '" data-blood-key="' + k + '" value="' + escapeHtml(rec.blood[k] || '') + '" placeholder="-" />' +
-        '</div>';
+    var cmdBtn = e.target.closest('[data-cmd]');
+    if (!cmdBtn) return;
+    var cmd = cmdBtn.getAttribute('data-cmd');
+    if (cmd === 'addPatient') openPatientModal();
+    else if (cmd === 'openSmartPaste') { attachPasteToWorking = false; document.getElementById('smartPasteText').value = ''; openModal('smartPasteModal'); }
+    else if (cmd === 'openSmartPasteAttach') { attachPasteToWorking = true; document.getElementById('smartPasteText').value = ''; openModal('smartPasteModal'); }
+    else if (cmd === 'syncCloud') syncFromCloud();
+    else if (cmd === 'openSettings') { document.getElementById('gasUrlInput').value = getGasUrl(); openModal('settingsModal'); }
+    else if (cmd === 'tabActive' || cmd === 'tabDischarged') {
+      currentTab = cmd === 'tabActive' ? 'active' : 'discharged';
+      document.getElementById('tab-active').classList.toggle('active', currentTab === 'active');
+      document.getElementById('tab-discharged').classList.toggle('active', currentTab === 'discharged');
+      document.getElementById('dischargedFilterBar').style.display = currentTab === 'discharged' ? 'flex' : 'none';
+      renderList();
+    } else if (cmd === 'toggleTransferBox') {
+      var tb = document.getElementById('transferBedBox'), show = tb.style.display === 'none';
+      tb.style.display = show ? 'block' : 'none';
+      if (show) { document.getElementById('transferDateInput').value = todayStr(); document.getElementById('transferNewBedInput').value = ''; }
+    } else if (cmd === 'confirmTransferBed' && workingPatient) {
+      var td = document.getElementById('transferDateInput').value || todayStr(), nb = document.getElementById('transferNewBedInput').value.trim();
+      if (!nb) return;
+      var cb = document.getElementById('pBed').value.trim();
+      if (cb && !workingPatient.bedHistory.length) workingPatient.bedHistory.push({date:document.getElementById('pAdmDate').value||td, bed:cb});
+      workingPatient.bed = nb; workingPatient.bedHistory.push({date:td, bed:nb});
+      document.getElementById('pBed').value = nb; document.getElementById('transferBedBox').style.display = 'none'; renderBedHistory();
+    } else if (cmd === 'addBlankDateRecord' && workingPatient) {
+      var nd = prompt('請輸入報告日期 (YYYY-MM-DD)：', todayStr());
+      if (nd) { var nm = normDate(nd.trim()); if (!workingPatient.recordsByDate[nm]) workingPatient.recordsByDate[nm] = {blood:{}, otherLabs:[], exams:[]}; renderEditableRecords(); }
+    } else if (cmd === 'addOrder' && workingPatient) {
+      var oi = document.getElementById('newOrderInput'), ot = oi.value.trim();
+      if (ot) { workingPatient.roundsByDate[document.getElementById('roundDate').value||todayStr()].plannedOrders.push({text:ot, done:false}); oi.value=''; renderPlannedOrders(); }
+    } else if (cmd === 'addPending' && workingPatient) {
+      var pi = document.getElementById('newPendingInput'), pt = pi.value.trim();
+      if (pt) { if (workingPatient.pendingItems.indexOf(pt)===-1) workingPatient.pendingItems.push(pt); pi.value=''; renderPendingItems(); }
+    } else if (cmd === 'openVsNote' && workingPatient) {
+      syncRoundForm(); workingPatient.primaryDx = document.getElementById('pPrimaryDx').value.trim();
+      workingPatient.otherDx = document.getElementById('pOtherDx').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+      document.getElementById('vsNoteOutput').value = generateVsNote(workingPatient); openModal('vsNoteModal');
+    } else if (cmd === 'copyVsNote') {
+      var ta = document.getElementById('vsNoteOutput'); ta.select(); if (navigator.clipboard) navigator.clipboard.writeText(ta.value); alert('✅ 已複製英文 VS Note！');
+    } else if (cmd === 'openDischarge' && workingPatient) {
+      dischargeTargetId = workingPatient.id; document.getElementById('dischargeDateInput').value = todayStr();
+      document.getElementById('dischargeSpecialCheck').checked = document.getElementById('pSpecialCase').checked; openModal('dischargeModal');
+    } else if (cmd === 'confirmDischarge') {
+      var dd2 = document.getElementById('dischargeDateInput').value || todayStr(), sp = document.getElementById('dischargeSpecialCheck').checked;
+      if (workingPatient && workingPatient.id === dischargeTargetId) {
+        syncRoundForm(); workingPatient.status = 'discharged'; workingPatient.dischargeDate = dd2; workingPatient.isSpecialCase = sp;
+        var i1 = patients.findIndex(function(p){return p.id===workingPatient.id;});
+        if (i1>=0) patients[i1]=workingPatient; else patients.unshift(workingPatient);
+        closeModal('patientModal'); await pushPatient(workingPatient);
+      } else {
+        var p2 = patients.find(function(x){return x.id===dischargeTargetId;});
+        if (p2) { p2.status='discharged'; p2.dischargeDate=dd2; p2.isSpecialCase=sp; await pushPatient(p2); }
+      }
+      closeModal('dischargeModal'); renderList();
+    } else if (cmd === 'savePatient' && workingPatient) {
+      applyDeIdInputs(); syncRoundForm();
+      var ib = document.getElementById('pBed').value.trim();
+      if (ib && ib !== workingPatient.bed) {
+        if (workingPatient.bed && !workingPatient.bedHistory.length) workingPatient.bedHistory.push({date:document.getElementById('pAdmDate').value||todayStr(), bed:workingPatient.bed});
+        workingPatient.bedHistory.push({date:todayStr(), bed:ib});
+      }
+      workingPatient.bed = ib; workingPatient.maskedName = document.getElementById('pName').value || 'O某';
+      workingPatient.age = document.getElementById('pAge').value.trim(); workingPatient.maskedMrn = document.getElementById('pMrn').value;
+      workingPatient.primaryDx = document.getElementById('pPrimaryDx').value.trim(); workingPatient.admissionDate = document.getElementById('pAdmDate').value;
+      workingPatient.otherDx = document.getElementById('pOtherDx').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+      workingPatient.isSpecialCase = document.getElementById('pSpecialCase').checked;
+      var i2 = patients.findIndex(function(p){return p.id===workingPatient.id;});
+      if (i2>=0) patients[i2]=workingPatient; else patients.unshift(workingPatient);
+      renderList(); closeModal('patientModal'); await pushPatient(workingPatient);
+    } else if (cmd === 'processPaste') await processPaste();
+    else if (cmd === 'saveSettings') {
+      try { localStorage.setItem('ward_gas_url', document.getElementById('gasUrlInput').value.trim()); } catch (err) {}
+      closeModal('settingsModal'); syncFromCloud();
+    } else if (cmd === 'printList') {
+      var actList = patients.filter(function(p){return p.status!=='discharged';}), td2 = todayStr();
+      var rows = actList.map(function(p) {
+        var rD = (p.roundsByDate && p.roundsByDate[td2]) || null;
+        var ords = (rD && rD.plannedOrders) ? rD.plannedOrders.map(function(o){return '☐ '+esc(o.text);}).join('<br/>') : '';
+        var pends = (p.pendingItems||[]).map(function(x){return '⏳ '+esc(x);}).join('<br/>');
+        return '<tr><td style="width:18%;">'+(p.bed?'<div style="font-size:12pt;font-weight:bold;">🛏️ '+esc(p.bed)+'</div>':'')+'<strong>'+esc(p.maskedName)+'</strong> ('+esc(p.age||'-')+')<br/>'+esc(p.maskedMrn)+'<br/>Adm: '+dispDate(p.admissionDate)+'<br/><strong>'+calcHD(p.admissionDate,td2)+'</strong></td><td style="width:24%;"><strong>1. '+esc(p.primaryDx)+'</strong>'+((p.otherDx&&p.otherDx.length)?'<br/>'+p.otherDx.map(function(d,i){return (i+2)+'. '+esc(d);}).join('<br/>'):'')+'</td><td style="width:30%;font-size:9.5pt;">'+esc(getLatestLab(p)).replace(/\n/g,'<br/>')+(pends?'<div style="margin-top:4px;font-weight:bold;">'+pends+'</div>':'')+'</td><td style="width:28%;">'+ords+(rD&&rD.postNote?'<div style="margin-top:4px;font-size:9.5pt;">Note: '+esc(rD.postNote)+'</div>':'')+'<div style="height:28px;"></div></td></tr>';
       }).join('');
+      document.getElementById('print-area').innerHTML = '<div class="print-header"><span>🩺 每日查房 Patient List</span><span>日期：'+dispDate(td2)+' ｜ 住院總人數：'+actList.length+' 人</span></div><table class="print-table"><thead><tr><th>床位 / 基本資料 / HD</th><th>診斷 (Dx)</th><th>最新檢驗檢查 & Pending</th><th>今日待辦 Order & 查房筆記</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" style="text-align:center;">目前無住院中病患</td></tr>')+'</tbody></table>';
+      window.print();
+    }
+  });
 
-      var otherLabsText = (rec.otherLabs || []).join('\n');
-      var examsText = (rec.exams || []).join('\n');
+  document.body.addEventListener('input', function(e) {
+    if (e.target.id === 'searchDischarged') { renderList(); return; }
+    if (!workingPatient) return;
+    if (e.target.hasAttribute('data-blood-key')) {
+      workingPatient.recordsByDate[e.target.getAttribute('data-rec-date')].blood[e.target.getAttribute('data-blood-key')] = e.target.value;
+      updatePreview();
+    } else if (e.target.hasAttribute('data-rec-field')) {
+      workingPatient.recordsByDate[e.target.getAttribute('data-rec-date')][e.target.getAttribute('data-rec-field')] = e.target.value.split('\n');
+      updatePreview();
+    }
+  });
 
-      return '<div class="date-record-card">' +
-        '<div class="date-record-header">' +
-          '<div style="display:flex; align-items:center; gap:8px;">' +
-            '<strong>📅 報告日期：</strong>' +
-            '<input type="date" data-change-rec-date="' + d + '" value="' + d + '" style="width:auto; padding:3px 6px; font-weight:600;" />' +
-          '</div>' +
-          '<button type="button" class="btn-sm btn-danger" data-del-lab-date="' + d + '">🗑️ 刪除此日</button>' +
-        '</div>' +
-        '<div style="font-size:0.78rem; font-weight:600; color:#334155; margin-bottom:4px;">血液核心指標（自動依序排在同一行）：</div>' +
-        '<div class="mini-blood-grid">' + bloodInputsHtml + '</div>' +
-        '<div class="grid-2">' +
-          '<div>' +
-            '<label style="font-size:0.78rem;">其他檢驗 Data（生化、電解質、U/A、B/C、FilmArray 等，每行一項）：</label>' +
-            '<textarea rows="3" data-rec-date="' + d + '" data-rec-field="otherLabs" placeholder="如：BUN 12, Cr 0.5, AST 32, ALT 28
-U/A: WBC 50-100/HPF">' + escapeHtml(otherLabsText) + '</textarea>' +
-          '</div>' +
-          '<div>' +
-            '<label style="font-size:0.78rem;">影像 / 核醫檢查（CXR, Water’s view, Sono, DMSA 等，獨立列於下方）：</label>' +
-            '<textarea rows="3" data-rec-date="' + d + '" data-rec-field="exams" placeholder="如：CXR: No active lung lesion
-DMSA: Left upper pole cortical defect">' + escapeHtml(examsText) + '</textarea>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-
-    updateFormattedPreview();
-  }
-
-  function updateFormattedPreview() {
-    var box = document.getElementById('labExamFormattedBox');
-    if (!box || !workingPatient) return;
-    var txt = formatAllLabsAndExams(workingPatient);
-    box.textContent = txt || '尚無檢驗檢查資料';
-  }
-
-  function generateVsNoteText(p) {
-    var dxLines = ['1. ' + (p.primaryDx || '')];
-    (p.otherDx || []).forEach(function(d, idx) {
-      dxLines.push((idx + 2) + '. ' + d);
-    });
-    var labExamText = formatAllLabsAndExams(p) || 'Nil';
-    var rDates = Object.keys(p.roundsByDate || {}).sort().reverse();
-    var latestRound = rDates.length ? p.roundsByDate[rDates[0]] : null;
-
-    var planLines = [];
-    if (latestRound) {
-      (latestRound.plannedOrders || []).forEach(function(o) {
-        planLines.push('- ' + o.text + (o.done ? '' : ' (to be ordered)'));
-      });
-      if (latestRound.postNote) planLines.push('- Note: ' + latestRound.postNote);
-      if (latestRound.spirit || latestRound.appetite) {
-        planLines.push('- General condition: activity ' + (latestRound.spirit || 'fair') + ', appetite ' + (latestRound.appetite || 'fair'));
+  document.body.addEventListener('change', function(e) {
+    if (e.target.id === 'filterSpecialOnly') renderList();
+    if (e.target.id === 'pAdmDate') document.getElementById('modalHdBadge').textContent = calcHD(e.target.value);
+    if (e.target.id === 'roundDate') loadRoundDateView();
+    if (e.target.hasAttribute('data-change-rec-date') && workingPatient) {
+      var od = e.target.getAttribute('data-change-rec-date'), nd = e.target.value;
+      if (nd && nd !== od) {
+        var oldD = normRec(workingPatient.recordsByDate[od]);
+        if (workingPatient.recordsByDate[nd]) {
+          var tgt = normRec(workingPatient.recordsByDate[nd]);
+          Object.assign(tgt.blood, oldD.blood); tgt.otherLabs = tgt.otherLabs.concat(oldD.otherLabs); tgt.exams = tgt.exams.concat(oldD.exams);
+          workingPatient.recordsByDate[nd] = tgt;
+        } else workingPatient.recordsByDate[nd] = oldD;
+        delete workingPatient.recordsByDate[od]; renderEditableRecords();
       }
     }
-    if (p.pendingItems && p.pendingItems.length > 0) {
-      planLines.push('- Pending: ' + p.pendingItems.join('; '));
+    if (e.target.hasAttribute('data-order-toggle') && workingPatient) {
+      workingPatient.roundsByDate[document.getElementById('roundDate').value||todayStr()].plannedOrders[Number(e.target.getAttribute('data-order-toggle'))].done = e.target.checked;
+      renderPlannedOrders();
     }
-    if (planLines.length === 0) {
-      planLines.push('- Keep current management and close monitoring');
+  });
+
+  document.body.addEventListener('blur', function(e) {
+    if (e.target.id === 'pName' || e.target.id === 'pMrn') applyDeIdInputs();
+  }, true);
+
+  document.body.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && (e.target.id === 'newOrderInput' || e.target.id === 'newPendingInput')) {
+      e.preventDefault();
+      var btn = e.target.parentElement.querySelector('button');
+      if (btn) btn.click();
     }
-    return 'Dx:\n' + dxLines.join('\n') + '\n\nLab. & Exam.\n' + labExamText + '\n\nPlan:\n' + planLines.join('\n');
-  }
+  });
 
-  function addOrderAction() {
-    var input = document.getElementById('newOrderInput');
-    var txt = input.value.trim();
-    if (!txt || !workingPatient) return;
-    var rDate = document.getElementById('roundDate').value || todayStr();
-    workingPatient.roundsByDate[rDate].plannedOrders.push({ text: txt, done: false });
-    input.value = '';
-    renderPlannedOrders();
-  }
-
-  function addPendingAction() {
-    var input = document.getElementById('newPendingInput');
-    var txt
+  var rb = document.getElementById('jsReadyBadge');
+  if (rb) { rb.style.background = '#064e3b'; rb.style.color = '#6ee7b7'; rb.textContent = '系統就緒 ✅'; }
+  try { var lc = localStorage.getItem('ward_patients_cache'); if (lc) patients = purgeExpired(JSON.parse(lc)); } catch (e) {}
+  renderList();
+  if (getGasUrl()) syncFromCloud();
+})();
+</script>
+</body>
+</html>
