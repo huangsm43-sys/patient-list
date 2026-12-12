@@ -106,7 +106,7 @@
 
 <header>
   <h1>
-    🩺 查房 & 會診追蹤系統
+    🩺 查房 &amp; 會診追蹤系統
     <span id="jsReadyBadge" class="sync-badge" style="background:#7f1d1d;color:#fecaca;">JS 載入中...</span>
     <span id="syncStatus" class="sync-badge">連線中...</span>
   </h1>
@@ -215,8 +215,7 @@
         </div>
         <div class="form-group" style="margin-bottom:0;">
           <label>其他診斷（每行一項，自動編號為 2., 3....）</label>
-          <textarea id="pOtherDx" rows="2" placeholder="Bacteremia due to Streptococcus pneumoniae
-Dehydration"></textarea>
+          <textarea id="pOtherDx" rows="2" placeholder="Bacteremia due to Streptococcus pneumoniae&#10;Dehydration"></textarea>
         </div>
       </div>
 
@@ -234,13 +233,9 @@ Dehydration"></textarea>
             <label style="margin:0;color:#4c1d95;">📌 持續性備註（不分日期，不點「取消」會持續顯示於列表 Pending 上方）</label>
             <button type="button" class="btn-sm" style="border-color:#c4b5fd;color:#5b21b6;" data-cmd="clearMemo">✕ 取消備註</button>
           </div>
-          <textarea id="pMemo" rows="3" placeholder="可輸入持續追蹤備註或抗生素史（有寫 [Abx hx.] 時會自動帶入 VS Note 的 Lab 與 Plan 之間，以及出院簡史），例如：
-[Abx hx.]
-Augmentin (12/08~12/10)
-Ceftriaxone (12/10~)"></textarea>
+          <textarea id="pMemo" rows="3" placeholder="可輸入持續追蹤備註或抗生素史（有寫 [Abx hx.] 時會自動帶入 VS Note 的 Lab 與 Plan 之間，以及出院簡史），例如：&#10;[Abx hx.]&#10;Augmentin (12/08~12/10)&#10;Ceftriaxone (12/10~)"></textarea>
         </div>
 
-        <!-- 會診專用：處置建議 -->
         <div id="consultAdviceSection" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;flex-wrap:wrap;">
             <label style="margin:0;color:#14532d;">💡 處置建議（會診回覆／追蹤建議，支援手動編輯）</label>
@@ -249,7 +244,6 @@ Ceftriaxone (12/10~)"></textarea>
           <textarea id="pConsultAdvice" rows="4" placeholder="輸入會診處置建議、抗生素調整建議與追蹤重點..."></textarea>
         </div>
 
-        <!-- 住院專用：每日查房 Order 與精神食慾 -->
         <div id="inpatientRoundSection">
           <div id="prevRoundBox" class="prev-round-box" style="display:none;"></div>
           <div class="grid-2">
@@ -338,15 +332,7 @@ Ceftriaxone (12/10~)"></textarea>
     </div>
     <div class="modal-body">
       <p style="font-size:0.86rem;color:#334155;margin-top:0;">可直接貼上 HIS 文字或「整理data / 整理culture / 整理FilmArray」結果。系統會自動去識別化（姓名轉 <code>OXX</code>、病歷號英文轉 <code>*01~*26</code>），辨識床位、原VS、性別（M/F）、年齡與所有檢驗報告（項目尾端有 <code>(*)</code> 也會一併保留標記）。</p>
-      <textarea id="smartPasteText" rows="10" placeholder="床位：10A-02  原VS：蔡醫師  姓名：王小明  性別：M  病歷號：123456A  年齡：4y5m  入院日：2026/12/08
-主診斷：Acute pyelonephritis
-
-2026/12/10
-WBC 15.2, Seg 78%, Hb 12.1, PLT 320, CRP 8.5 (*), Procalcitonin 1.2
-BUN 12, Cr 0.5, AST 32, ALT 28
-CXR: No active lung lesion
-DMSA: Left upper pole cortical defect (*)
-B/C: pending"></textarea>
+      <textarea id="smartPasteText" rows="10" placeholder="床位：10A-02  原VS：蔡醫師  姓名：王小明  性別：M  病歷號：123456A  年齡：4y5m  入院日：2026/12/08&#10;主診斷：Acute pyelonephritis&#10;&#10;2026/12/10&#10;WBC 15.2, Seg 78%, Hb 12.1, PLT 320, CRP 8.5 (*), Procalcitonin 1.2&#10;BUN 12, Cr 0.5, AST 32, ALT 28&#10;CXR: No active lung lesion&#10;DMSA: Left upper pole cortical defect (*)&#10;B/C: pending"></textarea>
     </div>
     <div class="modal-footer">
       <button type="button" data-close="smartPasteModal">取消</button>
@@ -433,7 +419,7 @@ window.onerror = function(msg, url, line) {
   var attachPasteToWorking = false;
   var dischargeTargetId = null;
   var CORE_KEYS = ['WBC', 'Seg', 'Hb', 'PLT', 'CRP', 'Procalcitonin', 'ESR'];
-  var EXAM_RE = /^(?:CXR|KUB|Water'?s\s*view|CT|MRI|MRA|MRV|Sono|US|Ultrasound|Echo|UCG|DMSA|VCUG|MAG3|Bone\s*scan|Gallium|PET|EEG|EKG|ECG|Renal\s*(?:US|Sono)|Brain\s*(?:US|Sono)|X-?ray|X光|超音波|電腦斷層|核磁共振|核醫|心超|腦波)\b/i;
+  var EXAM_RE = /^(?:CXR|KUB|Water'?s\s*view|CT|MRI|MRA|MRV|Sono|US|Ultrasound|Echo|UCG|DMSA|VCUG|MAG3|Bone\s*scan|Gallium|PET|EEG|EKG|ECG|Renal\s*(?:US|Sono)|Brain\s*(?:US|Sono)|X-?ray|X\u5149|\u8D85\u97F3\u6CE2|\u96FB\u8166\u65B7\u5C64|\u6838\u78C1\u5171\u632F|\u6838\u91AB|\u5FC3\u8D85|\u8166\u6CE2)\b/i;
 
   function getGasUrl() {
     try {
@@ -525,7 +511,7 @@ window.onerror = function(msg, url, line) {
   }
 
   function esc(s) {
-    var map = {'&': '&', '<': '<', '>': '>', '"': '"', "'": '''};
+    var map = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
     return String(s || '').replace(/[&<>"']/g, function(m) { return map[m]; });
   }
 
@@ -667,7 +653,7 @@ window.onerror = function(msg, url, line) {
   function formatColonEntry(dateIso, rawText) {
     var clean = stripStar(rawText);
     var d = dispDate(dateIso);
-    var m = clean.match(/^([^:：\n]+)[:：]\s*(.+)$/);
+    var m = clean.match(/^([^:\uFF1A\n]+)[:\uFF1A]\s*(.+)$/);
     if (m) {
       return d + ' ' + m[1].trim() + '： ' + m[2].trim();
     }
@@ -699,7 +685,7 @@ window.onerror = function(msg, url, line) {
     if (!memoText) return [];
     var idx = memoText.search(/\[abx\s*hx\.?\]/i);
     if (idx === -1) return [];
-    var sub = memoText.slice(idx).replace(/^\[abx\s*hx\.?\]\s*[:：]?\s*/i, '');
+    var sub = memoText.slice(idx).replace(/^\[abx\s*hx\.?\]\s*[:\uFF1A]?\s*/i, '');
     var rawLines = sub.split('\n');
     var entries = [];
     for (var i = 0; i < rawLines.length; i++) {
@@ -709,8 +695,8 @@ window.onerror = function(msg, url, line) {
         continue;
       }
       if (/^\[[^\]]+\]/.test(line)) break;
-      line = line.replace(/^[-*•]\s*/, '');
-      var parts = line.split(/[,，;；]\s*/).map(function(s) { return s.trim(); }).filter(Boolean);
+      line = line.replace(/^[-*\u2022]\s*/, '');
+      var parts = line.split(/[,\uFF0C;\uFF1B]\s*/).map(function(s) { return s.trim(); }).filter(Boolean);
       for (var j = 0; j < parts.length; j++) {
         entries.push(parts[j]);
       }
@@ -770,8 +756,8 @@ window.onerror = function(msg, url, line) {
         rest = rest.replace(shortM[0], '').trim();
       }
     }
-    rest = rest.replace(/^[-*•:：\s]+/, '');
-    rest = rest.replace(/[:：\s]*pending\s*$/i, '').trim();
+    rest = rest.replace(/^[-*\u2022:\uFF1A\s]+/, '');
+    rest = rest.replace(/[:\uFF1A\s]*pending\s*$/i, '').trim();
     return { date: targetDate, label: rest };
   }
 
@@ -783,19 +769,19 @@ window.onerror = function(msg, url, line) {
     if (!cleanRes) return;
 
     var corePats = [
-      { k: 'WBC', r: /^(?:Blood\s+)?WBC\s*[:：=]?\s*([0-9.]+(?:\s*\(\*\))?)/i },
-      { k: 'Seg', r: /^(?:Seg|Neut(?:rophil)?)\s*[:：=]?\s*([0-9.]+%?(?:\s*\(\*\))?)/i },
-      { k: 'Hb', r: /^(?:Hb|Hgb)\s*[:：=]?\s*([0-9.]+(?:\s*\(\*\))?)/i },
-      { k: 'PLT', r: /^(?:PLT|Platelet)\s*[:：=]?\s*([0-9.]+(?:\s*\(\*\))?)/i },
-      { k: 'CRP', r: /^CRP\s*[:：=]?\s*([<>]?[0-9.]+(?:\s*\(\*\))?)/i },
-      { k: 'Procalcitonin', r: /^(?:Procalcitonin|PCT)\s*[:：=]?\s*([<>]?[0-9.]+(?:\s*\(\*\))?)/i },
-      { k: 'ESR', r: /^ESR\s*[:：=]?\s*([0-9.]+(?:\s*\(\*\))?)/i }
+      { k: 'WBC', r: /^(?:Blood\s+)?WBC\s*[:\uFF1A=]?\s*([0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
+      { k: 'Seg', r: /^(?:Seg|Neut(?:rophil)?)\s*[:\uFF1A=]?\s*([0-9.]+%?(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
+      { k: 'Hb', r: /^(?:Hb|Hgb)\s*[:\uFF1A=]?\s*([0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
+      { k: 'PLT', r: /^(?:PLT|Platelet)\s*[:\uFF1A=]?\s*([0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
+      { k: 'CRP', r: /^CRP\s*[:\uFF1A=]?\s*([<>]?[0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
+      { k: 'Procalcitonin', r: /^(?:Procalcitonin|PCT)\s*[:\uFF1A=]?\s*([<>]?[0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
+      { k: 'ESR', r: /^ESR\s*[:\uFF1A=]?\s*([0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i }
     ];
 
     if (testLabel) {
       for (var i = 0; i < corePats.length; i++) {
         if (corePats[i].k.toLowerCase() === testLabel.toLowerCase()) {
-          var numOnly = cleanRes.replace(new RegExp('^' + corePats[i].k + '\\s*[:：=]?\\s*', 'i'), '');
+          var numOnly = cleanRes.replace(new RegExp('^' + corePats[i].k + '\\s*[:\\uFF1A=]?\\s*', 'i'), '');
           rec.blood[corePats[i].k] = numOnly;
           return;
         }
@@ -806,7 +792,7 @@ window.onerror = function(msg, url, line) {
     if (testLabel) {
       var lowRes = cleanRes.toLowerCase();
       var lowLbl = testLabel.toLowerCase();
-      if (lowRes.indexOf(lowLbl) !== 0 && cleanRes.indexOf(':') === -1 && cleanRes.indexOf('：') === -1) {
+      if (lowRes.indexOf(lowLbl) !== 0 && cleanRes.indexOf(':') === -1 && cleanRes.indexOf('\uFF1A') === -1) {
         finalEntry = testLabel + ': ' + cleanRes;
       }
     }
@@ -1337,14 +1323,14 @@ window.onerror = function(msg, url, line) {
   async function processPaste() {
     var raw = document.getElementById('smartPasteText').value;
     if (!raw.trim()) return;
-    var bedM = raw.match(/(?:床位|床號|Bed)[：:\s]+([^\s\n,，]+)/i);
-    var vsM = raw.match(/(?:原VS|原主治|Primary\s*VS|VS)[：:\s]+([^\s\n,，]+)/i);
-    var nameM = raw.match(/(?:姓名|Name)[：:\s]+([^\s\n,，]+)/i);
-    var sexM = raw.match(/(?:性別|Sex|Gender)[：:\s]+([^\s\n,，]+)/i);
-    var mrnM = raw.match(/(?:病歷號|MRN|Chart\s*No\.?)[：:\s]+([A-Za-z0-9]+)/i);
-    var ageM = raw.match(/(?:年齡|年紀|Age)[：:\s]+([^\s\n,，]+)/i);
-    var admM = raw.match(/(?:入院日|會診日|Admission(?:\s*Date)?|Consult(?:\s*Date)?)[：:\s]+(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})/i);
-    var dxM = raw.match(/(?:主診斷|Primary\s*Dx|Diagnosis)[：:\s]+([^\n]+)/i);
+    var bedM = raw.match(/(?:\u5E8A\u4F4D|\u5E8A\u865F|Bed)[\uFF1A:\s]+([^\s\n,\uFF0C]+)/i);
+    var vsM = raw.match(/(?:\u539FVS|\u539F\u4E3B\u6CBB|Primary\s*VS|VS)[\uFF1A:\s]+([^\s\n,\uFF0C]+)/i);
+    var nameM = raw.match(/(?:\u59D3\u540D|Name)[\uFF1A:\s]+([^\s\n,\uFF0C]+)/i);
+    var sexM = raw.match(/(?:\u6027\u5225|Sex|Gender)[\uFF1A:\s]+([^\s\n,\uFF0C]+)/i);
+    var mrnM = raw.match(/(?:\u75C5\u6B77\u865F|MRN|Chart\s*No\.?)[\uFF1A:\s]+([A-Za-z0-9]+)/i);
+    var ageM = raw.match(/(?:\u5E74\u9F61|\u5E74\u7D00|Age)[\uFF1A:\s]+([^\s\n,\uFF0C]+)/i);
+    var admM = raw.match(/(?:\u5165\u9662\u65E5|\u6703\u8A3A\u65E5|Admission(?:\s*Date)?|Consult(?:\s*Date)?)[\uFF1A:\s]+(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})/i);
+    var dxM = raw.match(/(?:\u4E3B\u8A3A\u65B7|Primary\s*Dx|Diagnosis)[\uFF1A:\s]+([^\n]+)/i);
 
     var pBed = bedM ? bedM[1].trim() : '';
     var pVs = vsM ? vsM[1].trim() : '';
@@ -1395,29 +1381,29 @@ window.onerror = function(msg, url, line) {
 
     var activeDate = todayStr();
     var corePats = [
-      { k: 'WBC', r: /^(?:Blood\s+)?WBC\s*[:：=]?\s*([0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
-      { k: 'Seg', r: /^(?:Seg|Neut(?:rophil)?)\s*[:：=]?\s*([0-9.]+%?(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
-      { k: 'Hb', r: /^(?:Hb|Hgb)\s*[:：=]?\s*([0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
-      { k: 'PLT', r: /^(?:PLT|Platelet)\s*[:：=]?\s*([0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
-      { k: 'CRP', r: /^CRP\s*[:：=]?\s*([<>]?[0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
-      { k: 'Procalcitonin', r: /^(?:Procalcitonin|PCT)\s*[:：=]?\s*([<>]?[0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
-      { k: 'ESR', r: /^ESR\s*[:：=]?\s*([0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i }
+      { k: 'WBC', r: /^(?:Blood\s+)?WBC\s*[:\uFF1A=]?\s*([0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
+      { k: 'Seg', r: /^(?:Seg|Neut(?:rophil)?)\s*[:\uFF1A=]?\s*([0-9.]+%?(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
+      { k: 'Hb', r: /^(?:Hb|Hgb)\s*[:\uFF1A=]?\s*([0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
+      { k: 'PLT', r: /^(?:PLT|Platelet)\s*[:\uFF1A=]?\s*([0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
+      { k: 'CRP', r: /^CRP\s*[:\uFF1A=]?\s*([<>]?[0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
+      { k: 'Procalcitonin', r: /^(?:Procalcitonin|PCT)\s*[:\uFF1A=]?\s*([<>]?[0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i },
+      { k: 'ESR', r: /^ESR\s*[:\uFF1A=]?\s*([0-9.]+(?:\s*(?:\(\*\)|\uFF08\*\uFF09))?)/i }
     ];
 
     raw.split('\n').map(function(l) { return l.trim(); }).filter(Boolean).forEach(function(line) {
       if (/^[=\-_*]{3,}$/.test(line)) return;
       var dOnly = line.match(/^(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})(?:\s*(.*))?$/);
-      if (dOnly && !/入院|會診|Admission|Consult/i.test(line)) {
+      if (dOnly && !/\u5165\u9662|\u6703\u8A3A|Admission|Consult/i.test(line)) {
         activeDate = normDate(dOnly[1]);
         if (!dOnly[2]) return;
         line = dOnly[2].trim();
       }
       target.recordsByDate[activeDate] = normRec(target.recordsByDate[activeDate]);
-      if (/^(?:床位|床號|Bed|原VS|原主治|Primary\s*VS|VS|姓名|Name|性別|Sex|Gender|病歷號|MRN|Chart|年齡|年紀|Age|入院日|會診日|Admission|Consult|主診斷|Primary\s*Dx|Diagnosis)[：:\s]/i.test(line)) return;
+      if (/^(?:\u5E8A\u4F4D|\u5E8A\u865F|Bed|\u539FVS|\u539F\u4E3B\u6CBB|Primary\s*VS|VS|\u59D3\u540D|Name|\u6027\u5225|Sex|Gender|\u75C5\u6B77\u865F|MRN|Chart|\u5E74\u9F61|\u5E74\u7D00|Age|\u5165\u9662\u65E5|\u6703\u8A3A\u65E5|Admission|Consult|\u4E3B\u8A3A\u65B7|Primary\s*Dx|Diagnosis)[\uFF1A:\s]/i.test(line)) return;
       if (/pending/i.test(line)) {
-        var pendParts = line.split(/[,，;；]\s*/).map(function(s) { return s.trim(); }).filter(Boolean);
+        var pendParts = line.split(/[,\uFF0C;\uFF1B]\s*/).map(function(s) { return s.trim(); }).filter(Boolean);
         pendParts.forEach(function(part) {
-          var cp = dispDate(activeDate) + ' ' + part.replace(/^[-*•]\s*/, '');
+          var cp = dispDate(activeDate) + ' ' + part.replace(/^[-*\u2022]\s*/, '');
           if (target.pendingItems.indexOf(cp) === -1) target.pendingItems.push(cp);
         });
         return;
@@ -1435,7 +1421,7 @@ window.onerror = function(msg, url, line) {
         return;
       }
       var left = [];
-      line.split(/[,，;；]\s*/).map(function(s) { return s.trim(); }).filter(Boolean).forEach(function(seg) {
+      line.split(/[,\uFF0C;\uFF1B]\s*/).map(function(s) { return s.trim(); }).filter(Boolean).forEach(function(seg) {
         var hit = false;
         for (var i = 0; i < corePats.length; i++) {
           var m = seg.match(corePats[i].r);
@@ -1787,7 +1773,7 @@ window.onerror = function(msg, url, line) {
       var col4Hdr = isConsultTab ? '備註 / 處置建議' : '備註 / 今日 Order & 筆記';
       document.getElementById('print-area').innerHTML =
         '<div class="print-header"><span>' + titleTxt + '</span><span>日期：' + dispDate(td2) + ' | 總人數：' + actList.length + ' 人</span></div>' +
-        '<table class="print-table"><thead><tr><th>床位 / 基本資料</th><th>診斷 (Dx)</th><th>最新檢驗檢查 & Pending</th><th>' + col4Hdr + '</th></tr></thead>' +
+        '<table class="print-table"><thead><tr><th>床位 / 基本資料</th><th>診斷 (Dx)</th><th>最新檢驗檢查 &amp; Pending</th><th>' + col4Hdr + '</th></tr></thead>' +
         '<tbody>' + (rows || '<tr><td colspan="4" style="text-align:center;">目前無追蹤中病患</td></tr>') + '</tbody></table>';
       window.print();
     }
